@@ -1,0 +1,383 @@
+<section><h2 id="oprisk">Operational Risk Framework <span class="badge in">WEEK 2</span></h2>
+
+<div class="concept">
+<h3>How to read this section</h3>
+<p>This is a conceptual topic, so there is almost no arithmetic to grind. The marks come from clean definitions and from being able to map a real fintech disaster onto the right risk categories. We build from zero: first what operational risk even is and how it differs from market and credit risk, then technology and systemic risk, then the full operational risk framework (foundations, data building blocks, outputs), then the six risk categories the deck uses, then the measurement and governance tools, and finally the four real case studies the deck spends a lot of slides on (CoinDCX, Knight Capital, FTX, Terra Luna, and Pakistan nano lending). The exam loves "classify this event" questions, so learn the categories cold.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- 1. WHAT IS OPERATIONAL RISK -->
+<!-- ============================================================ -->
+<div class="concept">
+<h3>1. What is operational risk?</h3>
+<p>Operational risk is the official Basel definition, and the deck quotes it almost word for word: <b>the risk of loss resulting from inadequate or failed internal processes, people and systems, or from external events.</b> Read that slowly, because the four sources are right there in the sentence: <b>processes, people, systems, external events.</b> That is the whole taxonomy in one line.</p>
+<p>The definition has two important fences around it:</p>
+<ul>
+<li>It <b>includes legal risk</b> (fines, lawsuits, failed contracts, regulatory penalties).</li>
+<li>It <b>excludes strategic risk</b> (making a bad business bet) and <b>reputational risk</b> (loss of brand value), even though in real life these often follow an operational failure.</li>
+</ul>
+<p>The key risk drivers the deck lists are the boring-but-vital plumbing of a firm: <b>business processes, internal control, internal audit, and segregation of duties</b> (no single person should both initiate and approve a transaction).</p>
+</div>
+
+<div class="callout"><strong>Key term.</strong> <b>Operational risk</b> = loss from failed internal <b>processes, people, systems, or external events.</b> Includes legal risk; excludes strategic and reputational risk. Mnemonic for the four sources: <b>P-P-S-E</b> (People, Processes, Systems, External).</div>
+
+<div class="callout warn"><strong>Exam trap.</strong> If an option says operational risk "includes reputational and strategic risk," it is <b>wrong.</b> The Basel definition explicitly <i>excludes</i> those two but <i>includes</i> legal risk. Markers test this exact phrasing constantly.</div>
+
+<!-- ============================================================ -->
+<!-- 2. TECHNOLOGY RISK AND SYSTEMIC RISK -->
+<!-- ============================================================ -->
+<div class="concept">
+<h3>2. Technology risk and systemic risk defined</h3>
+<p>The deck treats <b>technology and cyber risk</b> as a sub-type of operational risk that has become dominant in fintech. Think of it as operational risk arising specifically from the IT layer: cyber-attacks and data breaches, system outages and downtime, data integrity and privacy failures, reliance on third-party or vendor platforms (cloud, APIs), and <b>model and algorithmic risk</b> (loss from automated systems making wrong decisions at machine speed). The reason it matters so much in fintech is that the business <i>is</i> the technology: an app, a set of APIs, and a cloud platform.</p>
+<p><b>Systemic and societal risk</b> is different in scope. The deck defines it as the risk of <b>widespread impact on the financial system or on society</b> caused by the failure, misuse, or unintended consequences of financial products, services, or platforms. The single firm may not even be the point. Systemic risk is about the failure <i>spreading</i> (contagion) and about harm landing on vulnerable people (for example, predatory lending pushing borrowers into unsustainable debt).</p>
+</div>
+
+<div class="callout"><strong>Key term.</strong> <b>Technology risk</b> = operational losses originating in IT (cyber, outages, data, vendors, models). <b>Systemic risk</b> = the danger that one failure cascades across the whole financial system or harms society broadly, amplified by digital platforms that scale problems faster than traditional channels.</div>
+
+<!-- ============================================================ -->
+<!-- 3. HOW OPERATIONAL RISK DIFFERS FROM MARKET AND CREDIT RISK -->
+<!-- ============================================================ -->
+<div class="concept">
+<h3>3. Operational vs market vs credit risk</h3>
+<p>This comparison is almost guaranteed to appear. The cleanest way to keep them apart is to ask <b>where does the loss come from?</b> Market risk = prices moving. Credit risk = someone owing you not paying. Operational risk = your own machinery (people, process, systems) breaking, or an external shock. Note one big asymmetry: with market and credit risk you usually <b>take on the risk deliberately to earn a return.</b> Operational risk gives you <b>no upside at all</b>: it is pure downside, a cost of doing business.</p>
+</div>
+
+<table class="cmp">
+<thead>
+<tr><th>Feature</th><th>Market risk</th><th>Credit risk</th><th>Operational risk</th></tr>
+</thead>
+<tbody>
+<tr><td>Source of loss</td><td>Movements in prices, rates, FX, indices</td><td>A borrower or counterparty defaults or downgrades</td><td>Failed internal process, people, systems, or external events</td></tr>
+<tr><td>Is it taken on purpose?</td><td>Yes, to earn return</td><td>Yes, lending earns interest</td><td>No, it is an unwanted by-product of operating</td></tr>
+<tr><td>Upside?</td><td>Yes (prices can move for you)</td><td>Limited (you get repaid plus interest)</td><td>None, pure downside</td></tr>
+<tr><td>Typical loss shape</td><td>Frequent, smallish, modellable</td><td>Infrequent default, large loss given default</td><td>Many tiny losses plus rare catastrophic "tail" events</td></tr>
+<tr><td>Fintech example</td><td>Crypto price crash hits a trading book</td><td>Nano-loan borrowers default en masse</td><td>Knight Capital deploys bad code and loses $440m in 45 minutes</td></tr>
+</tbody>
+</table>
+
+<div class="callout warn"><strong>Exam trap.</strong> A counterparty <i>failing to pay</i> is <b>credit risk.</b> A counterparty <i>failing to honor a contract because of a legal or documentation defect</i> can be <b>operational (legal) risk.</b> Read the cause, not just the word "counterparty."</div>
+
+<!-- ============================================================ -->
+<!-- 4. WHY FINTECH IS MORE EXPOSED -->
+<!-- ============================================================ -->
+<div class="concept">
+<h3>4. Why operational risk matters more in fintech</h3>
+<p>The deck gives three reasons fintech is <b>more exposed than traditional finance</b>, and three reasons it <b>matters</b>. Learn both lists, they are easy marks.</p>
+<p>More exposed because:</p>
+<ul>
+<li><b>High reliance on technology</b>: apps, APIs, and cloud platforms are the entire product, so an IT failure is an existential failure.</li>
+<li><b>Rapid scaling and innovation</b>: speed sometimes overrides controls; shipping fast can mean shipping unsafe.</li>
+<li><b>Weak governance in early stages</b>: founders often dominate decision-making, so there are few independent checks.</li>
+</ul>
+<p>It matters because operational failures:</p>
+<ul>
+<li>Impact <b>trust</b> with customers and investors.</li>
+<li>Threaten the <b>financial stability of the firm</b> itself.</li>
+<li>Raise <b>consumer protection</b> concerns (real people lose money or get harmed).</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<!-- 5. THE OPERATIONAL RISK FRAMEWORK -->
+<!-- ============================================================ -->
+<div class="concept">
+<h3>5. The operational risk framework (foundations, data, outputs)</h3>
+<p>The deck presents the framework in three layers, like a building. The <b>foundations</b> hold it up, the <b>four data building blocks</b> feed it information, and the <b>outputs</b> are what comes out the other end. Underneath sits the practical management loop that risk people actually run: <b>identify, assess, measure, control or mitigate, and monitor.</b></p>
+<p><b>Foundations of the framework</b> (slide 7):</p>
+<ul>
+<li><b>Governance</b>: how risk is escalated, who <i>owns</i> the operational risk function, and what that function owns.</li>
+<li><b>Culture and awareness</b>: training, internal marketing, and "building a brand" for the operational risk function so the business takes it seriously.</li>
+<li><b>Policies and procedures</b>: the written rules.</li>
+<li><b>Risk appetite</b>: how much risk the firm has decided it is willing to accept.</li>
+</ul>
+<p><b>The four data building blocks</b> (slide 8). This is a frequently tested list:</p>
+<ul>
+<li><b>Loss data collection</b>, split into <b>internal loss data</b> (what has gone wrong here) and <b>external loss data</b> (what has gone wrong at peer firms).</li>
+<li><b>Risk and control self-assessment (RCSA)</b>: business units score their own risks and the strength of their controls.</li>
+<li><b>Scenario analysis</b>: structured "what if the worst happens" exercises for rare, severe events.</li>
+<li><b>Key risk indicators (KRIs)</b>: live metrics that warn you a risk is rising (for example, failed-login rate, settlement-break count, system uptime).</li>
+</ul>
+<p><b>The outputs</b> (slide 9): <b>measurement and modeling</b> (turning the data into a number, for example expected loss or capital), and <b>reporting</b> (telling the board and regulators what the risk picture looks like).</p>
+</div>
+
+<table class="cmp">
+<caption>The management loop the framework runs on (identify to monitor)</caption>
+<thead>
+<tr><th>Stage</th><th>Question it answers</th><th>Tools the deck uses</th></tr>
+</thead>
+<tbody>
+<tr><td>1. Identify</td><td>What can go wrong here?</td><td>RCSA, loss data, scenario analysis, case studies</td></tr>
+<tr><td>2. Assess</td><td>How likely and how bad?</td><td>Probability and impact matrix, risk exposure RE = Pr x Lr</td></tr>
+<tr><td>3. Measure</td><td>What is the expected and tail loss?</td><td>Measurement and modeling, loss data, capital</td></tr>
+<tr><td>4. Control / mitigate</td><td>How do we shrink it?</td><td>Internal controls, segregation of duties, automation, kill-switches, business continuity</td></tr>
+<tr><td>5. Monitor</td><td>Is it getting worse?</td><td>Key risk indicators (KRIs), internal audit, reporting</td></tr>
+</tbody>
+</table>
+
+<div class="callout"><strong>Key term.</strong> <b>RCSA (Risk and Control Self-Assessment)</b>: a structured process where each business line lists its operational risks and rates how strong its controls are. It is one of the four data building blocks and the main "identify and assess" tool.</div>
+
+<!-- ============================================================ -->
+<!-- 6. THE SIX RISK CATEGORIES -->
+<!-- ============================================================ -->
+<div class="concept">
+<h3>6. The six key risk categories (deck framing)</h3>
+<p>Slide 10 onward groups fintech operational risk into <b>six categories.</b> Memorise these because every case study at the end of the deck is "mapped" onto them, and the exam will ask you to do the same mapping. A handy mnemonic for the six is <b>T-M-P-G-L-S</b>.</p>
+</div>
+
+<table class="cmp">
+<thead>
+<tr><th>Category</th><th>What it means</th><th>Fintech example from the deck</th></tr>
+</thead>
+<tbody>
+<tr><td><b>Technology &amp; Cyber</b></td><td>Cyber-attacks, breaches, outages, insecure systems, use of hot wallets</td><td>CoinDCX server breach drained a $44m operational wallet</td></tr>
+<tr><td><b>Model &amp; Algorithmic</b></td><td>Loss from incorrect, misused, or poorly governed models, or automated systems executing at scale</td><td>Knight Capital's runaway order algorithm; Terra's failed peg algorithm</td></tr>
+<tr><td><b>Process &amp; Control</b></td><td>Execution errors and weak controls (poor segregation, weak reconciliation, shortcuts)</td><td>Knight pushing code to 7 of 8 servers with no second reviewer</td></tr>
+<tr><td><b>Governance &amp; Management</b></td><td>Weak leadership, poor oversight, bad incentives, conflicts of interest, strategic blind spots</td><td>FTX commingling customer funds with Alameda, no independent board</td></tr>
+<tr><td><b>Legal &amp; Compliance</b></td><td>Breaking laws, regulations, contracts, consumer-protection or data-privacy rules</td><td>Illegal nano-lending apps operating outside the SECP NBFC framework</td></tr>
+<tr><td><b>Systemic &amp; Societal</b></td><td>Widespread harm or contagion across the system or society</td><td>Terra Luna wiping out tens of billions and spreading panic across DeFi</td></tr>
+</tbody>
+</table>
+
+<div class="callout"><strong>Key term.</strong> The four classic <b>causes</b> from the Basel definition (people, processes, systems, external events) map onto the deck's six <b>categories</b>. For example "systems" maps to Technology and Model risk; "processes" maps to Process and Control; "people" shows up in Governance; "external events" includes cyber-attacks and regulatory spillovers.</div>
+
+<!-- ============================================================ -->
+<!-- 7. TECHNOLOGY AND MODEL RISK IN DETAIL -->
+<!-- ============================================================ -->
+<div class="concept">
+<h3>7. Technology, cyber, model and algorithmic risk in detail</h3>
+<p>The deck separates two ideas that students often blur:</p>
+<ul>
+<li><b>Model risk</b>: loss due to an <b>incorrect, misused, or poorly governed model.</b> The model is the formula or logic.</li>
+<li><b>Algorithmic risk</b>: loss from <b>automated systems executing decisions at scale and speed.</b> The danger here is not just being wrong, it is being wrong <i>millions of times in 45 minutes</i> before a human can intervene.</li>
+</ul>
+<p>The key <b>sources</b> of model and algorithmic risk (slide 12):</p>
+<ul>
+<li>Wrong assumptions or logic.</li>
+<li>Biased, stale, or faulty data.</li>
+<li>Coding, configuration, or deployment errors (this is the Knight Capital story exactly).</li>
+<li>Weak validation and oversight.</li>
+</ul>
+<p>Why it matters: models drive <b>credit, trading, fraud detection, and pricing</b>, so errors <b>scale instantly.</b> The recommended controls echo across the deck: <b>kill-switches, pre-trade risk limits, formal deployment and code-review processes, and independent model validation.</b></p>
+</div>
+
+<div class="callout warn"><strong>Exam trap.</strong> Do not confuse <b>model risk</b> with <b>market risk.</b> If a pricing <i>model</i> is built wrong, that is operational (model) risk even though it concerns prices. Market risk is the price <i>actually moving</i>; model risk is your <i>tool for handling prices being faulty.</i></div>
+
+<!-- ============================================================ -->
+<!-- 8. INTERNAL CONTROL FAILURES AND THE BASEL ANGLE -->
+<!-- ============================================================ -->
+<div class="concept">
+<h3>8. Internal control failures and the Basel angle</h3>
+<p>The whole definition of operational risk comes from the <b>Basel Committee on Banking Supervision</b>, so Basel is the regulatory backbone of this topic. The deck (slide 15) notes that the Basel Committee identified <b>five recurring themes</b> in "problem bank" cases where internal controls collapsed and large losses followed. You are not asked to recite all five verbatim, but you should be able to describe the flavour: lack of management oversight and accountability, inadequate segregation of duties, weak control activities, poor information flow between levels of the organisation, and inadequate or ineffective audit. These are exactly the gaps the case studies expose.</p>
+<p><b>Process and Control risk</b> (slide 14) is the engine room of this. Its two components are <b>execution errors</b> (mistakes in transaction processing, data entry, settlement) and <b>control weaknesses</b> (no segregation of duties, insufficient reconciliation, bottlenecks that tempt people into shortcuts). The deck's mitigation strategies are worth quoting: <b>KRIs to monitor process health, regular internal audits and stress-testing of workflows, and automation of manual tasks to reduce human-error variance.</b></p>
+</div>
+
+<div class="callout"><strong>Key term.</strong> <b>Basel operational risk</b>: operational risk is one of the three risk types (alongside credit and market) for which Basel requires banks to hold regulatory capital. The Basel definition (failed processes, people, systems, external events; includes legal, excludes strategic and reputational) is the one the deck uses verbatim.</div>
+
+<!-- ============================================================ -->
+<!-- 9. SYSTEMIC RISK AND CONTAGION -->
+<!-- ============================================================ -->
+<div class="concept">
+<h3>9. Systemic risk, contagion and interconnectedness</h3>
+<p>Slide 18 spells out <b>why fintech transmits shocks.</b> The four components of systemic and societal risk are:</p>
+<ul>
+<li><b>Financial inclusion vs financial exploitation</b>: easy access to credit is good, but rapid access can push vulnerable people into <b>unsustainable debt.</b></li>
+<li><b>Social and economic disruption</b>: predatory practices erode trust in financial institutions and can destabilise society.</li>
+<li><b>Regulatory and market spillovers</b>: bad behaviour in one segment can trigger broader systemic stress and force policy interventions.</li>
+<li><b>Technological amplification</b>: digital platforms accelerate scale, so problems <b>grow faster</b> than they would through traditional channels.</li>
+</ul>
+<p>The mechanism of <b>contagion</b> is interconnectedness. In crypto especially, exchanges, lenders, tokens, and DeFi protocols are tightly linked: a token used as collateral in many places (FTT for FTX, LUNA for Terra) means one token's collapse forces liquidations and losses everywhere it was pledged. The Terra Luna collapse explicitly "triggered contagion in broader crypto markets," and FTX's failure caused "contagion effects in broader crypto markets and community." That is systemic risk in action: the failure does not stay inside one firm.</p>
+</div>
+
+<div class="callout warn"><strong>Exam trap.</strong> Systemic risk is <b>not</b> the same as a big loss at one firm. A $460m loss that stays inside Knight Capital is severe operational risk but not necessarily <i>systemic</i>. It becomes systemic when it <b>spreads</b> to other participants or to society, the way Terra and FTX did.</div>
+
+<!-- ============================================================ -->
+<!-- 10. MEASUREMENT AND MANAGEMENT TOOLS -->
+<!-- ============================================================ -->
+<div class="concept">
+<h3>10. Measuring and managing operational risk</h3>
+<p>The deck gives a concrete, examinable way to <b>prioritise</b> risks. You estimate the <b>probability</b> of a risk occurring and the <b>loss</b> if it does, then multiply them. The expected loss is called <b>risk exposure</b>:</p>
+</div>
+
+<div class="formula">\[ RE_r = P_r \times L_r \]</div>
+
+<div class="concept">
+<p>where \(P_r\) is the probability of risk \(r\) occurring and \(L_r\) is the total loss if it materialises. So a risk with a 5 percent chance of a $40 million loss has a risk exposure of \(0.05 \times \$40\text{m} = \$2\text{m}\). You use this expected value to rank risks against each other.</p>
+<p>But a raw expected value hides the difference between "frequent and small" and "rare and catastrophic," so the deck adds the <b>probability and impact matrix.</b> This combines probability and impact into a single <b>ordinal risk rating</b> (low, medium, high). A risk that is <b>high probability and high impact</b> gets a high rating and "warrants further analysis and a formal response plan" in the risk response process.</p>
+<p>Pulling together every management approach the deck mentions:</p>
+<ul>
+<li><b>Key risk indicators (KRIs)</b>: forward-looking metrics that flag rising risk (monitor stage).</li>
+<li><b>Loss data</b> (internal and external): backward-looking record of what has actually gone wrong.</li>
+<li><b>Scenario analysis</b>: structured stress-testing of extreme events.</li>
+<li><b>Internal controls</b>: segregation of duties, reconciliation, dual review, pre-trade limits, kill-switches.</li>
+<li><b>Business continuity</b>: keeping the service running through disruption (the deck stresses that operational risk "threatens business continuity").</li>
+<li><b>Internal audit</b>: independent review and challenge of the whole framework.</li>
+</ul>
+</div>
+
+<div class="callout"><strong>Key term.</strong> <b>Risk exposure (RE)</b> = probability x loss = expected loss, used to rank risks. <b>Probability and impact matrix</b> = a grid that converts probability and impact into a single low / medium / high rating.</div>
+
+<!-- ============================================================ -->
+<!-- 11. THREE LINES OF DEFENSE -->
+<!-- ============================================================ -->
+<div class="concept">
+<h3>11. Sound governance: the Three Lines of Defense</h3>
+<p>This is a classic exam question. Operational risk governance is organised into <b>three lines of defense</b>, each more independent than the last.</p>
+</div>
+
+<table class="cmp">
+<thead>
+<tr><th>Line</th><th>Who</th><th>What they do</th></tr>
+</thead>
+<tbody>
+<tr><td><b>First line</b></td><td>The business line (including support areas)</td><td><b>Owns and manages the risk as it arises.</b> Business management identifies and manages the risks in its own products, activities, processes and systems. Each business line has its own operational risk function reporting to the head of business / COO.</td></tr>
+<tr><td><b>Second line</b></td><td>The independent <b>Corporate Operational Risk Function (CORF)</b></td><td>Develops the operational risk framework and reports on operational risk to senior management and the board. Its key job is to <b>challenge</b> the business lines' inputs and outputs to the risk measurement and reporting systems.</td></tr>
+<tr><td><b>Third line</b></td><td><b>Internal audit</b></td><td>Provides <b>independent review and challenge.</b> It must <i>not</i> be directly responsible for managing operational risk. It opines on whether the whole framework and governance are adequate and meet supervisory expectations.</td></tr>
+</tbody>
+</table>
+
+<div class="callout warn"><strong>Exam trap.</strong> Internal audit (third line) must <b>not own or run</b> operational risk management, otherwise it cannot independently review it. If an option says "internal audit is responsible for managing operational risk day to day," it is <b>wrong.</b> The first line owns the risk; audit only reviews.</div>
+
+<!-- ============================================================ -->
+<!-- 12. CASE STUDIES -->
+<!-- ============================================================ -->
+<div class="concept">
+<h3>12. The five case studies (and how they map)</h3>
+<p>The deck spends a lot of slides on real failures, then "maps" each onto the six categories. The exam very often hands you one of these and asks you to do the mapping, so learn the one-line story and the dominant category for each.</p>
+<ul>
+<li><b>CoinDCX (July 2025)</b>: Indian crypto exchange; attackers used a <b>job-bait social-engineering ploy</b> (posed as recruiters, got an engineer to install malware), stole his corporate credentials, breached a backend server, and drained roughly <b>$44m</b> from an internal liquidity <b>hot wallet.</b> No customer funds lost (held in segregated cold wallets); CoinDCX covered it from treasury. Dominant categories: <b>Technology and Cyber</b> (server exploit, hot wallet), <b>Process and Control</b> (weak privileged-access controls, no cyber training), <b>Governance</b> (delayed disclosure).</li>
+<li><b>Knight Capital (Aug 1, 2012)</b>: a market maker integrated NYSE's Retail Liquidity Program into its SMARS routing engine. It <b>reused an activation flag</b> that had previously triggered <b>dead "Power Peg" test code</b>, and deployed the update to only <b>7 of 8 servers with no second reviewer.</b> The eighth server ran the old code, generated millions of child orders, and lost <b>$440m to $460m in about 45 minutes</b> ($10m per minute). The SEC fined Knight $12m for no pre-trade risk limits and no formal deployment, testing, or code-review process. Dominant categories: <b>Model and Algorithmic, Technology and Cyber, Process and Control, Governance.</b> The classic lesson: dead code, repurposed flags, partial deployment, and no kill-switch.</li>
+<li><b>FTX (Nov 2022)</b>: crypto exchange that <b>commingled billions of customer funds</b> and lent them to its sister trading firm Alameda without consent, used the illiquid <b>FTT token as collateral</b>, and collapsed when FTT's price fell. Dominant categories: <b>Governance and Management</b> (no independent board, conflicts of interest), <b>Process and Control</b> (no segregation of customer assets), <b>Legal and Compliance, Systemic and Societal.</b></li>
+<li><b>Terra Luna (May 2022)</b>: an <b>algorithmic stablecoin</b> (UST) kept at $1 not by collateral but by a mint/burn arbitrage mechanism with the LUNA token. Under heavy withdrawals the peg broke, the "death spiral" ballooned LUNA's supply, and both tokens collapsed, wiping out an estimated <b>$40bn to $60bn.</b> Dominant category: <b>Model and Algorithmic risk</b> (the peg mechanism failed under stress), plus <b>Systemic and Societal</b> (contagion across DeFi).</li>
+<li><b>Pakistan nano lending (2022 to 2023)</b>: ultra-small instant digital loans (PKR 500 to 30,000). Licensed lenders sit under the <b>SECP NBFC framework</b>, but <b>200-plus illegal apps</b> on the Play Store used predatory pricing, demanded excessive phone permissions (contacts, photos, call logs), and harassed or blackmailed borrowers. The <b>two-pronged solution</b>: tighten SECP oversight (whitelisting, caps on ticket size, APR, and rollovers) for licensed apps, and use law enforcement plus Google Play gatekeeping against illegal ones. Dominant categories: <b>Legal and Compliance, Systemic and Societal, Technology and Cyber</b> (data misuse).</li>
+</ul>
+</div>
+
+<div class="callout"><strong>Key term.</strong> <b>Risk mapping</b>: the exercise of taking a real loss event and tagging which of the six operational risk categories were involved (usually several at once, with one "primary" cause). This is the deck's signature skill and the most likely applied question.</div>
+
+<!-- ============================================================ -->
+<!-- LIKELY EXAM QUESTIONS -->
+<!-- ============================================================ -->
+<div class="concept">
+<h3>Likely exam questions</h3>
+<p>The format for this conceptual topic is usually a block of MCQs plus a few "define and explain / map this case" long answers. Practise both.</p>
+</div>
+
+<div class="mcq">
+<p class="stem">1. The Basel definition of operational risk is the risk of loss resulting from:</p>
+<ol class="opts" type="A">
+<li>Movements in market prices and interest rates.</li>
+<li>Inadequate or failed internal processes, people and systems, or from external events.</li>
+<li>A counterparty failing to repay a loan.</li>
+<li>A poor strategic decision by senior management.</li>
+</ol>
+<p class="ans">Answer: B. This is the exact Basel wording. A is market risk, C is credit risk, and D (strategic risk) is explicitly <i>excluded</i> from operational risk.</p>
+</div>
+
+<div class="mcq">
+<p class="stem">2. Under the Basel definition, operational risk:</p>
+<ol class="opts" type="A">
+<li>Includes legal risk but excludes strategic and reputational risk.</li>
+<li>Includes strategic and reputational risk but excludes legal risk.</li>
+<li>Includes all of legal, strategic, and reputational risk.</li>
+<li>Excludes legal, strategic, and reputational risk.</li>
+</ol>
+<p class="ans">Answer: A. The definition specifically <i>includes</i> legal risk and <i>excludes</i> strategic and reputational risk. This precise phrasing is a favourite trick.</p>
+</div>
+
+<div class="mcq">
+<p class="stem">3. A trading firm deploys updated code to only 7 of its 8 servers with no second technician reviewing the release; the untouched server then runs deprecated test code and generates millions of erroneous orders. The PRIMARY operational risk categories involved are:</p>
+<ol class="opts" type="A">
+<li>Market risk and credit risk only.</li>
+<li>Process and Control risk and Model and Algorithmic risk.</li>
+<li>Legal and Compliance risk only.</li>
+<li>Reputational risk only.</li>
+</ol>
+<p class="ans">Answer: B. This is the Knight Capital case. The faulty deployment and missing review is Process and Control risk; the runaway automated order logic is Model and Algorithmic risk (Technology and Governance also feature). Market and credit risk are not the cause.</p>
+</div>
+
+<div class="mcq">
+<p class="stem">4. In the Three Lines of Defense model, the internal audit function should:</p>
+<ol class="opts" type="A">
+<li>Own and manage operational risk day to day.</li>
+<li>Develop the operational risk framework and report it to the board.</li>
+<li>Provide independent review and challenge, and opine on the adequacy of the framework, without being directly responsible for managing the risk.</li>
+<li>Set the firm's risk appetite.</li>
+</ol>
+<p class="ans">Answer: C. Audit is the third line: independent review only. A is the first line (the business owns the risk), and B is the second line (the Corporate Operational Risk Function).</p>
+</div>
+
+<div class="mcq">
+<p class="stem">5. Which of the following is NOT one of the four data building blocks of the operational risk framework?</p>
+<ol class="opts" type="A">
+<li>Loss data collection (internal and external).</li>
+<li>Risk and control self-assessment.</li>
+<li>Scenario analysis.</li>
+<li>Share buybacks and token burns.</li>
+</ol>
+<p class="ans">Answer: D. The four building blocks are loss data collection, risk and control self-assessment, scenario analysis, and key risk indicators. Token burns are an FTT mechanism from the FTX story, not a framework component.</p>
+</div>
+
+<div class="mcq">
+<p class="stem">6. The TerraUSD (UST) stablecoin lost its $1 peg in May 2022, supply of LUNA ballooned in a "death spiral," and tens of billions were wiped out across DeFi. The PRIMARY risk category is:</p>
+<ol class="opts" type="A">
+<li>Model and Algorithmic risk, with strong Systemic and Societal effects.</li>
+<li>Credit risk.</li>
+<li>Market risk only, with no operational component.</li>
+<li>Legal and Compliance risk only.</li>
+</ol>
+<p class="ans">Answer: A. The deck names Model and Algorithmic risk as the primary cause (the algorithmic peg failed under stress) and Systemic and Societal risk for the contagion. Legal risk was minimal at the time because algorithmic stablecoins were largely unregulated.</p>
+</div>
+
+<div class="mcq">
+<p class="stem">7. Risk exposure used for prioritisation is best expressed as:</p>
+<ol class="opts" type="A">
+<li>Probability of the risk plus the loss if it occurs.</li>
+<li>Probability of the risk multiplied by the loss if it occurs.</li>
+<li>The loss if it occurs, ignoring probability.</li>
+<li>The firm's total capital.</li>
+</ol>
+<p class="ans">Answer: B. Risk exposure RE = Pr x Lr, the expected value of the loss. This expected value is what the deck uses to rank one risk against another.</p>
+</div>
+
+<div class="mcq">
+<p class="stem">8. The CoinDCX breach of July 2025 began when attackers:</p>
+<ol class="opts" type="A">
+<li>Guessed customers' passwords through a public website.</li>
+<li>Posed as recruiters to lure an engineer into installing malware, then stole his corporate credentials to reach a backend server and a liquidity hot wallet.</li>
+<li>Exploited a flaw in customers' cold wallets directly.</li>
+<li>Manipulated the price of a stablecoin.</li>
+</ol>
+<p class="ans">Answer: B. The modus operandi was a job-bait social-engineering ploy leading to credential compromise and a server-side breach of an internal liquidity hot wallet. Customer cold wallets were segregated and untouched.</p>
+</div>
+
+<div class="qa">
+<p class="q">Q1. Define operational risk and explain how it differs from market risk and credit risk. Give a fintech example of each.</p>
+<div class="a">A. Operational risk is the risk of loss resulting from inadequate or failed internal processes, people and systems, or from external events; it includes legal risk but excludes strategic and reputational risk. The defining difference is the <b>source</b> of the loss. <b>Market risk</b> comes from movements in prices, rates, or FX (example: a fintech's crypto trading book falls when Bitcoin crashes). <b>Credit risk</b> comes from a borrower or counterparty failing to pay (example: nano-loan borrowers default in bulk). <b>Operational risk</b> comes from your own machinery breaking or an external shock (example: Knight Capital deploying faulty code and losing roughly $460m in 45 minutes). A second key difference is direction of payoff: market and credit risk are taken on <b>deliberately to earn a return</b> and have upside, whereas operational risk is an <b>unwanted by-product of operating</b> with pure downside and no upside.</div>
+</div>
+
+<div class="qa">
+<p class="q">Q2. Describe the operational risk framework presented in the deck: its foundations, its four data building blocks, and its outputs.</p>
+<div class="a">A. The framework has three layers. The <b>foundations</b> are governance (escalation paths and clear ownership of the operational risk function), culture and awareness (training and building credibility for the risk function), policies and procedures, and risk appetite. Feeding the framework are the <b>four data building blocks</b>: (1) loss data collection, split into internal loss data and external loss data; (2) risk and control self-assessment (RCSA), where business units rate their own risks and controls; (3) scenario analysis for rare severe events; and (4) key risk indicators (KRIs), live early-warning metrics. The <b>outputs</b> are measurement and modeling (turning data into expected loss or capital figures) and reporting (to senior management, the board, and regulators). In practice this all runs as a loop: identify, assess, measure, control or mitigate, and monitor.</div>
+</div>
+
+<div class="qa">
+<p class="q">Q3. Explain systemic and societal risk in fintech. Why can fintech transmit shocks more easily than traditional finance, and how does contagion work?</p>
+<div class="a">A. Systemic and societal risk is the risk of widespread impact on the financial system or society from the failure, misuse, or unintended consequences of financial products or platforms. The deck lists four components: financial inclusion turning into financial exploitation (easy credit pushing vulnerable people into unsustainable debt), social and economic disruption that erodes trust, regulatory and market spillovers where malpractice in one segment triggers broader stress, and technological amplification where digital platforms make problems scale faster than traditional channels. Fintech transmits shocks more easily because it is highly interconnected and runs at machine speed: a token used as collateral across many venues (FTT, LUNA) means its collapse forces liquidations and losses everywhere it was pledged, so contagion spreads through these linkages. Terra Luna and FTX both illustrate failures that did not stay inside one firm but rippled across the wider crypto market.</div>
+</div>
+
+<div class="qa">
+<p class="q">Q4. The deck groups fintech operational risk into six categories. List them and, using the FTX collapse, map the event onto the categories that applied.</p>
+<div class="a">A. The six categories are: Technology and Cyber, Model and Algorithmic, Process and Control, Governance and Management, Legal and Compliance, and Systemic and Societal. For <b>FTX</b>: <b>Governance and Management risk</b> is the primary driver (poor leadership oversight, commingling of customer funds with the sister firm Alameda, conflicts of interest, and no independent board or risk governance). <b>Process and Control risk</b> applies because there was no segregation of customer assets and a failure of financial controls and reconciliation. <b>Legal and Compliance risk</b> applies through the violation of regulatory requirements and misuse of funds contrary to legal obligations. <b>Systemic and Societal risk</b> applies because the collapse destroyed customer confidence and caused contagion across the broader crypto market and community. The case shows that a single event almost always spans several categories, with one dominant cause.</div>
+</div>
+
+<div class="qa">
+<p class="q">Q5. Distinguish model risk from algorithmic risk, list the main sources of each from the deck, and explain why these matter so much in fintech.</p>
+<div class="a">A. <b>Model risk</b> is loss due to an incorrect, misused, or poorly governed model (the logic or formula is flawed). <b>Algorithmic risk</b> is loss from automated systems executing decisions at scale and speed (the danger is repeating an action thousands of times before a human can stop it). The deck's key sources for both are: wrong assumptions or logic; biased, stale, or faulty data; coding, configuration, or deployment errors; and weak validation and oversight. They matter intensely in fintech because models drive credit, trading, fraud detection, and pricing, so a single error <b>scales instantly</b> across millions of transactions. Knight Capital is the textbook illustration: deprecated test code plus a repurposed activation flag plus partial deployment generated four million executions and a roughly $460m loss in about 45 minutes, which is why controls such as pre-trade risk limits, kill-switches, formal code review, and independent model validation are essential.</div>
+</div>
+
+<div class="qa">
+<p class="q">Q6. Explain the Three Lines of Defense model for operational risk governance, and state why internal audit must not manage operational risk directly.</p>
+<div class="a">A. The <b>first line</b> is the business line (including support areas). It <b>owns and manages operational risk as it arises</b>, identifying and managing the risks inherent in its own products, activities, processes, and systems, with its own operational risk function reporting to the head of business or the COO. The <b>second line</b> is the independent Corporate Operational Risk Function (CORF), which develops the operational risk framework, reports on operational risk to senior management and the board, and crucially <b>challenges</b> the business lines' inputs to and outputs from the risk measurement and reporting systems. The <b>third line</b> is internal audit, which provides independent review and challenge and opines on whether the framework and governance are adequate and meet supervisory expectations. Internal audit must <b>not</b> be directly responsible for managing operational risk, because if it ran the process it could not then provide an objective, independent assessment of that same process; independence is the whole point of the third line.</div>
+</div>
+
+</section>

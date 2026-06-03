@@ -1,0 +1,625 @@
+<section><h2 id="options">Options, Put-Call Parity and Strategies <span class="badge in">WEEKS 9 to 11</span></h2>
+
+<div class="callout">
+<strong>How to read this section.</strong> This is the single highest-yield block of the FRA final. The exam asks you to (a) compute payoffs and profits, (b) draw profit diagrams, (c) check bounds and put-call parity, and (d) build profit/payoff tables for option strategies. Everything below is built to mirror Hull's end-of-chapter problems. Symbols are defined the first time they appear and again in the notation box. All money is written as plain dollars (for example $40), never as a math delimiter.
+</div>
+
+<h3>1. What an option is (from scratch)</h3>
+
+<div class="concept">
+An <strong>option</strong> is a contract that gives the holder the <strong>right, but not the obligation</strong>, to buy or sell an asset at a fixed price on or before a fixed date. Two facts define every option:
+<ul>
+<li><strong>Call option</strong> = the right to <em>buy</em> the asset at the strike price.</li>
+<li><strong>Put option</strong> = the right to <em>sell</em> the asset at the strike price.</li>
+</ul>
+A <strong>European</strong> option can be exercised <em>only at expiry</em>. An <strong>American</strong> option can be exercised <em>at any time</em> up to expiry. (American/European is about <em>when</em> you can exercise, not about geography.)
+</div>
+
+<p>The three contract terms you must always identify in a problem:</p>
+<ul>
+<li><strong>Strike price</strong> \( K \): the fixed price at which the holder may buy (call) or sell (put).</li>
+<li><strong>Premium</strong> (the option price, \( c \) for a call, \( p \) for a put): the up-front amount the buyer pays the seller to acquire the right. It is paid at time 0 and is non-refundable.</li>
+<li><strong>Expiry / maturity</strong> \( T \): the life of the option in years (so 3 months is \( T = 0.25 \), 4 months is \( T = 4/12 \)).</li>
+</ul>
+
+<div class="callout warn">
+<strong>The single most tested fact: who has the obligation.</strong> The <strong>buyer (long)</strong> of an option has the <em>right</em>. The <strong>seller / writer (short)</strong> has the <em>obligation</em> to perform if the buyer exercises. So in a <em>short call</em> the writer is <strong>obligated to sell</strong> at \( K \); in a <em>short put</em> the writer is <strong>obligated to buy</strong> at \( K \). The writer is paid the premium up front to take on this obligation. (Hull Week 9 asks directly: "Who has the right in short call and short put?" Answer: the long counterparty does, never the writer.)
+</div>
+
+<h3>2. The four positions</h3>
+
+<table class="cmp">
+<thead><tr><th>Position</th><th>Right or obligation</th><th>Market view</th><th>Pays/receives premium</th><th>Max profit</th><th>Max loss</th></tr></thead>
+<tbody>
+<tr><td><strong>Long call</strong> (buy call)</td><td>Right to <em>buy</em> at \(K\)</td><td>Bullish (price up)</td><td>Pays \(c\)</td><td>Unlimited</td><td>Premium \(c\)</td></tr>
+<tr><td><strong>Long put</strong> (buy put)</td><td>Right to <em>sell</em> at \(K\)</td><td>Bearish (price down)</td><td>Pays \(p\)</td><td>\(K-p\) (large, capped at \(S_T=0\))</td><td>Premium \(p\)</td></tr>
+<tr><td><strong>Short call</strong> (write call)</td><td>Obligation to <em>sell</em> at \(K\)</td><td>Neutral / bearish</td><td>Receives \(c\)</td><td>Premium \(c\)</td><td>Unlimited</td></tr>
+<tr><td><strong>Short put</strong> (write put)</td><td>Obligation to <em>buy</em> at \(K\)</td><td>Neutral / bullish</td><td>Receives \(p\)</td><td>Premium \(p\)</td><td>\(K-p\) (large, at \(S_T=0\))</td></tr>
+</tbody>
+</table>
+
+<div class="callout">
+<strong>Mnemonic.</strong> Long positions <em>pay</em> a premium and have a small, fixed maximum loss (the premium). Short positions <em>receive</em> a premium and have a small, fixed maximum gain (the premium) but a large or unlimited loss. The buyer's loss is the seller's gain at every \( S_T \): the two profit diagrams are mirror images across the horizontal axis.
+</div>
+
+<h3>3. Moneyness, intrinsic value, and time value</h3>
+
+<div class="concept">
+Let \( S \) be the current stock price (often written \( S_0 \) at time 0, and \( S_T \) at maturity). <strong>Moneyness</strong> describes whether immediate exercise would have positive value:
+<table class="cmp">
+<thead><tr><th>Term</th><th>Call (right to buy at \(K\))</th><th>Put (right to sell at \(K\))</th></tr></thead>
+<tbody>
+<tr><td><strong>In the money (ITM)</strong></td><td>\(S > K\)</td><td>\(S < K\)</td></tr>
+<tr><td><strong>At the money (ATM)</strong></td><td>\(S = K\)</td><td>\(S = K\)</td></tr>
+<tr><td><strong>Out of the money (OTM)</strong></td><td>\(S < K\)</td><td>\(S > K\)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="formula">
+\[ \text{Intrinsic value of a call} = \max(S-K,\,0), \qquad \text{Intrinsic value of a put} = \max(K-S,\,0). \]
+\[ \text{Time value} = \text{Option price} - \text{Intrinsic value}. \]
+</div>
+
+<p>The intrinsic value is what you would collect if you exercised right now (never negative, because you would not exercise at a loss). The <strong>time value</strong> is the extra amount above intrinsic value that the market charges for the chance the option moves further into the money before expiry. Time value is largest when the option is at the money and shrinks to zero at expiry. <em>Example:</em> a call with \( K=100 \) trading at $7 when \( S=104 \) has intrinsic value \( \max(104-100,0)=4 \) and time value \( 7-4 = 3 \).</p>
+
+<h3>4. Payoff and profit for each position (with diagram descriptions)</h3>
+
+<p><strong>Payoff</strong> is the value of the option at maturity, ignoring the premium. <strong>Profit</strong> subtracts the premium paid (long) or adds the premium received (short), without compounding it (Hull's end-of-chapter style ignores the time value of the premium unless told otherwise). Here \( S_T \) is the stock price at maturity.</p>
+
+<div class="formula">
+\[
+\begin{aligned}
+\text{Long call: } &\text{payoff}=\max(S_T-K,0), &\text{profit}&=\max(S_T-K,0)-c.\\
+\text{Short call: } &\text{payoff}=-\max(S_T-K,0), &\text{profit}&=c-\max(S_T-K,0).\\
+\text{Long put: } &\text{payoff}=\max(K-S_T,0), &\text{profit}&=\max(K-S_T,0)-p.\\
+\text{Short put: } &\text{payoff}=-\max(K-S_T,0), &\text{profit}&=p-\max(K-S_T,0).
+\end{aligned}
+\]
+</div>
+
+<table class="cmp">
+<thead><tr><th>Position</th><th>Breakeven \(S_T\)</th><th>Profit-diagram shape (left to right along \(S_T\))</th></tr></thead>
+<tbody>
+<tr><td>Long call</td><td>\(K+c\)</td><td>Flat at \(-c\) for \(S_T\le K\); kink upward at \(K\); rises at 45 degrees thereafter; crosses zero at \(K+c\); unlimited gain.</td></tr>
+<tr><td>Short call</td><td>\(K+c\)</td><td>Flat at \(+c\) for \(S_T\le K\); kink at \(K\); falls at 45 degrees; crosses zero at \(K+c\); unlimited loss. (Mirror of long call.)</td></tr>
+<tr><td>Long put</td><td>\(K-p\)</td><td>Rises from \(K-p\) (max profit at \(S_T=0\)) down-sloping to the kink at \(K\); flat at \(-p\) for \(S_T\ge K\); crosses zero at \(K-p\).</td></tr>
+<tr><td>Short put</td><td>\(K-p\)</td><td>Falls from \(-(K-p)\) at \(S_T=0\) up to the kink at \(K\); flat at \(+p\) for \(S_T\ge K\); crosses zero at \(K-p\). (Mirror of long put.)</td></tr>
+</tbody>
+</table>
+
+<div class="callout">
+<strong>How to draw any option profit diagram in the exam.</strong> (1) Horizontal axis is \(S_T\), vertical axis is profit. (2) Mark the <em>kink</em> at \(S_T=K\): every single-option diagram has exactly one kink, at the strike. (3) Draw the flat part at the premium level (\(-c\)/\(-p\) for longs, \(+c\)/\(+p\) for shorts). (4) Draw the sloped part at 45 degrees (slope \(+1\) for a long call / short put rising, slope \(-1\) for a long put / short call). (5) Mark the breakeven where profit crosses zero. (6) Label max gain and max loss.
+</div>
+
+<h3>5. Bounds on European option prices (no dividends)</h3>
+
+<div class="concept">
+An option price can never fall below its present-value-adjusted intrinsic value, or an arbitrage exists. For a non-dividend-paying stock, with \( r \) the continuously compounded risk-free rate:
+</div>
+
+<div class="formula">
+\[ c \ge \max\!\big(S_0 - Ke^{-rT},\,0\big), \qquad p \ge \max\!\big(Ke^{-rT}-S_0,\,0\big). \]
+</div>
+
+<p>Symbols: \( c \) European call price, \( p \) European put price, \( S_0 \) current stock price, \( K \) strike, \( e^{-rT} \) the discount factor that brings \( K \) back to today. Intuition for the call: holding a call plus cash \( Ke^{-rT} \) (which grows to \( K \) by time \( T \)) can never be worth less than holding the stock, so \( c + Ke^{-rT} \ge S_0 \).</p>
+
+<div class="calc"><pre>
+WORKED: lower bound for a 4-month call (Hull Week 11)
+Given:  S0 = 28,  K = 25,  r = 8% = 0.08,  T = 4/12 = 0.3333 yr
+Discount K:   Ke^(-rT) = 25 * e^(-0.08 * 0.3333)
+              = 25 * e^(-0.026667)
+              = 25 * 0.973686
+              = 24.342
+Lower bound:  c >= S0 - Ke^(-rT) = 28 - 24.342 = 3.658  ~ $3.66
+So any 4-month call priced below $3.66 is an arbitrage (buy call, short stock).
+</pre></div>
+
+<div class="qa">
+<strong>Arbitrage check (Hull Week 9/10):</strong> \(c=3,\ S_0=20,\ K=18,\ r=10\%,\ T=1,\ D=0\). Lower bound \(=20-18e^{-0.10\times1}=20-18(0.9048)=20-16.29=3.71\). The call trades at $3 but should be at least $3.71, so it is <em>underpriced</em>. Arbitrage: short the stock (+20), buy the call (\(-3\)), net inflow $17 invested at 10% grows to \(17e^{0.1}=18.79\). At maturity, if \(S_T>18\) exercise the call to buy at 18 and close the short: profit \(=18.79-18=0.79\); if \(S_T=17\), buy in the market at 17: profit \(=18.79-17=1.79\). A guaranteed positive profit confirms the mispricing.
+</div>
+
+<h3>6. American versus European</h3>
+
+<div class="concept">
+\[ C \ge c, \qquad P \ge p. \]
+An American option is worth <strong>at least as much</strong> as the otherwise-identical European option. (\(C, P\) are American call and put prices.)
+</div>
+
+<p><strong>Why (arbitrage argument).</strong> The holder of an American option has every right the European holder has, <em>plus</em> the extra right to exercise early. More rights can never be worth less. If an American option ever traded <em>below</em> the European one, an arbitrageur would buy the American and sell (write) the European: the positions have identical rights except the American gives a free early-exercise bonus, so the trader pockets the price difference at no risk. Hence \( C \ge c \) and \( P \ge p \) always hold.</p>
+
+<h3>7. Put-Call Parity (the centrepiece formula)</h3>
+
+<div class="concept">
+For European options on a non-dividend-paying stock, with the same strike \( K \) and maturity \( T \):
+</div>
+
+<div class="formula">
+\[ c + Ke^{-rT} \;=\; p + S_0. \]
+</div>
+
+<p><strong>The two-portfolio proof (Hull Table 11.2).</strong> Build two portfolios:</p>
+<ul>
+<li><strong>Portfolio A</strong>: one European call (price \( c \)) plus a zero-coupon bond paying \( K \) at time \( T \) (worth \( Ke^{-rT} \) today).</li>
+<li><strong>Portfolio C</strong>: one European put (price \( p \)) plus one share (worth \( S_0 \) today).</li>
+</ul>
+
+<table class="cmp">
+<thead><tr><th>Portfolio</th><th>Component</th><th>Value if \(S_T > K\)</th><th>Value if \(S_T < K\)</th></tr></thead>
+<tbody>
+<tr><td rowspan="3"><strong>A</strong></td><td>Call</td><td>\(S_T-K\)</td><td>\(0\)</td></tr>
+<tr><td>Zero-coupon bond</td><td>\(K\)</td><td>\(K\)</td></tr>
+<tr><td><strong>Total A</strong></td><td><strong>\(S_T\)</strong></td><td><strong>\(K\)</strong></td></tr>
+<tr><td rowspan="3"><strong>C</strong></td><td>Put</td><td>\(0\)</td><td>\(K-S_T\)</td></tr>
+<tr><td>Share</td><td>\(S_T\)</td><td>\(S_T\)</td></tr>
+<tr><td><strong>Total C</strong></td><td><strong>\(S_T\)</strong></td><td><strong>\(K\)</strong></td></tr>
+</tbody>
+</table>
+
+<p>Both portfolios are worth exactly the same (\( \max(S_T,K) \)) at maturity in every state of the world. Two portfolios with identical future payoffs must have identical prices today (no-arbitrage), giving \( c + Ke^{-rT} = p + S_0 \).</p>
+
+<p><strong>The two rearrangements you should memorise</strong> (each lets you price one option from the other):</p>
+<div class="formula">
+\[ c = p + S_0 - Ke^{-rT}, \qquad p = c + Ke^{-rT} - S_0. \]
+</div>
+<p>Parity links four quantities: the call price, the put price, the stock price, and the discounted strike (the interest rate). Know any three and you can solve the fourth.</p>
+
+<div class="calc"><pre>
+WORKED: price a put from a call using parity (Hull Week 11)
+Given:  S0 = 19,  c = 1,  K = 20,  r = 4% = 0.04,  T = 3/12 = 0.25 yr
+Use:    p = c + Ke^(-rT) - S0
+        Ke^(-rT) = 20 * e^(-0.04 * 0.25) = 20 * e^(-0.01) = 20 * 0.990050 = 19.801
+        p = 1 + 19.801 - 19
+        p = 1.801  ~ $1.80
+So the 3-month European put with strike 20 is worth about $1.80.
+</pre></div>
+
+<div class="qa">
+<strong>Put arbitrage check (Hull Week 10):</strong> \(p=1,\ S_0=37,\ K=40,\ r=5\%,\ T=0.5\). Parity-implied \(p=c+Ke^{-rT}-S_0\); the lower bound \(p\ge Ke^{-rT}-S_0 = 40e^{-0.025}-37 = 39.01-37 = 2.01\). The put at $1 is below $2.01, so it is underpriced. Arbitrage: borrow \(38\) (=\(37+1\)), buy the stock and the put. Repay \(38e^{0.05\times0.5}=38.96\) after 6 months. If \(S_T<40\), exercise the put to sell at 40: profit \(=40-38.96=1.04\); if \(S_T=42\), sell in the market at 42: profit \(=42-38.96=3.04\). Guaranteed gain confirms mispricing.
+</div>
+
+<h3>Notation box (memorise before the exam)</h3>
+<table class="cmp">
+<thead><tr><th>Symbol</th><th>Meaning</th><th>Symbol</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>\(c\)</td><td>European call price</td><td>\(C\)</td><td>American call price</td></tr>
+<tr><td>\(p\)</td><td>European put price</td><td>\(P\)</td><td>American put price</td></tr>
+<tr><td>\(S_0\)</td><td>Stock price today</td><td>\(S_T\)</td><td>Stock price at maturity</td></tr>
+<tr><td>\(K\)</td><td>Strike price</td><td>\(T\)</td><td>Life of option (years)</td></tr>
+<tr><td>\(r\)</td><td>Risk-free rate (cont. comp.)</td><td>\(\sigma\)</td><td>Volatility of stock price</td></tr>
+<tr><td>\(D\)</td><td>PV of dividends in option life</td><td>\(e^{-rT}\)</td><td>Discount factor to today</td></tr>
+</tbody>
+</table>
+
+<div class="callout">
+<strong>Effect of each variable on option price (Hull Table 11.1).</strong> A plus means the price rises when that variable rises; a minus means it falls; a question mark means ambiguous.
+<table class="cmp">
+<thead><tr><th>Variable increases</th><th>European call \(c\)</th><th>European put \(p\)</th><th>American call \(C\)</th><th>American put \(P\)</th></tr></thead>
+<tbody>
+<tr><td>Stock price \(S_0\)</td><td>+</td><td>&minus;</td><td>+</td><td>&minus;</td></tr>
+<tr><td>Strike price \(K\)</td><td>&minus;</td><td>+</td><td>&minus;</td><td>+</td></tr>
+<tr><td>Time to expiry \(T\)</td><td>?</td><td>?</td><td>+</td><td>+</td></tr>
+<tr><td>Volatility \(\sigma\)</td><td>+</td><td>+</td><td>+</td><td>+</td></tr>
+<tr><td>Risk-free rate \(r\)</td><td>+</td><td>&minus;</td><td>+</td><td>&minus;</td></tr>
+<tr><td>Dividends \(D\)</td><td>&minus;</td><td>+</td><td>&minus;</td><td>+</td></tr>
+</tbody>
+</table>
+For European options \(T\) is ambiguous; for American options more time can only help (you can always wait), so \(T\) is plus.
+</div>
+
+<h3>8. Stock-plus-option positions (covered and protective)</h3>
+
+<div class="concept">
+These combine one stock position with one option. Profit is plotted against \(S_T\) as before.
+<ul>
+<li><strong>Covered call</strong> = long stock + short call. You own the stock and sell a call against it. Payoff is \(S_T\) if \(S_T\le K\) (call expires, keep stock) and \(K\) if \(S_T>K\) (call exercised, sell at \(K\)). Caps your upside at \(K\) in exchange for the premium; profit diagram looks like a <em>short put</em>.</li>
+<li><strong>Protective put</strong> = long stock + long put. The put is downside insurance: payoff is \(S_T\) if \(S_T\ge K\) (keep upside) and \(K\) if \(S_T<K\) (sell at \(K\), floor your loss). Profit diagram looks like a <em>long call</em>. Upside unlimited, downside capped, cost is the premium \(p\).</li>
+<li><strong>Reverse covered call</strong> (short stock + long call): caps the loss on a short position if the price rises. Profit diagram looks like a long put.</li>
+<li><strong>Principal protected note (PPN)</strong> = zero-coupon bond (returns principal) + a call. Example: $1,000 PPN buys a 3-year zero for \(1000e^{-0.06\times3}=835.27\) (grows back to $1,000) and spends the remaining \(164.73\) on an ATM call. Worst case you get your $1,000 back; best case you also keep the option upside.</li>
+</ul>
+</div>
+
+<h3>9. Spreads (two or more options of the SAME type)</h3>
+
+<h4>9a. Bull spread</h4>
+<div class="concept">
+A <strong>bull spread</strong> profits from a <em>moderate rise</em>. Build it with two calls (buy low strike \(K_1\), sell high strike \(K_2\), \(K_1<K_2\)) <em>or</em> two puts (buy \(K_1\), sell \(K_2\)). Both legs share the same expiry. Using calls it is a net <strong>debit</strong> (you pay); using puts it is a net <strong>credit</strong> (you receive cash). Profit is capped above \(K_2\) and loss is capped below \(K_1\).
+</div>
+
+<p><strong>Bull spread with calls</strong> (Hull Week 10): buy a 3-month call at \(K_1=30\) for $3, sell a 3-month call at \(K_2=35\) for $1, net cost $2.</p>
+<table class="cmp">
+<thead><tr><th>Range of \(S_T\)</th><th>Long call payoff</th><th>Short call payoff</th><th>Total payoff</th><th>Profit (payoff &minus; 2)</th></tr></thead>
+<tbody>
+<tr><td>\(S_T \le 30\)</td><td>0</td><td>0</td><td>0</td><td>&minus;2 (max loss)</td></tr>
+<tr><td>\(30 < S_T < 35\)</td><td>\(S_T-30\)</td><td>0</td><td>\(S_T-30\)</td><td>\(S_T-32\)</td></tr>
+<tr><td>\(S_T \ge 35\)</td><td>\(S_T-30\)</td><td>\(-(S_T-35)\)</td><td>5</td><td>+3 (max profit)</td></tr>
+</tbody>
+</table>
+<p>Breakeven \(S_T = 32\) (=\(K_1\) + net cost). Max loss $2, max profit $3, range of loss is \(S_T<32\).</p>
+
+<h4>9b. Bull and bear spreads from the same two puts (Hull Week 10/11, exam question)</h4>
+<p>Given puts with strikes $30 and $35 costing $4 and $7 respectively.</p>
+
+<p><strong>(a) Bull spread with puts:</strong> buy the put at \(K_1=30\) for $4, sell the put at \(K_2=35\) for $7. Net cash <em>received</em> \(=7-4=+3\) (a credit).</p>
+<table class="cmp">
+<thead><tr><th>Range of \(S_T\)</th><th>Long put (K=30) payoff</th><th>Short put (K=35) payoff</th><th>Total payoff</th><th>Profit (payoff + 3)</th></tr></thead>
+<tbody>
+<tr><td>\(S_T \le 30\)</td><td>\(30-S_T\)</td><td>\(-(35-S_T)\)</td><td>&minus;5</td><td>&minus;2 (max loss)</td></tr>
+<tr><td>\(30 < S_T < 35\)</td><td>0</td><td>\(-(35-S_T)\)</td><td>\(S_T-35\)</td><td>\(S_T-32\)</td></tr>
+<tr><td>\(S_T \ge 35\)</td><td>0</td><td>0</td><td>0</td><td>+3 (max profit)</td></tr>
+</tbody>
+</table>
+<p>Breakeven \(S_T=32\); max profit $3 (when \(S_T\ge35\)), max loss $2 (when \(S_T\le30\)).</p>
+
+<p><strong>(b) Bear spread with puts:</strong> buy the higher-strike put \(K_2=35\) for $7, sell the lower-strike put \(K_1=30\) for $4. Net cost (debit) \(=7-4=2\). A bear spread profits from a <em>fall</em>.</p>
+<table class="cmp">
+<thead><tr><th>Range of \(S_T\)</th><th>Long put (K=35) payoff</th><th>Short put (K=30) payoff</th><th>Total payoff</th><th>Profit (payoff &minus; 2)</th></tr></thead>
+<tbody>
+<tr><td>\(S_T \le 30\)</td><td>\(35-S_T\)</td><td>\(-(30-S_T)\)</td><td>5</td><td>+3 (max profit)</td></tr>
+<tr><td>\(30 < S_T < 35\)</td><td>\(35-S_T\)</td><td>0</td><td>\(35-S_T\)</td><td>\(33-S_T\)</td></tr>
+<tr><td>\(S_T \ge 35\)</td><td>0</td><td>0</td><td>0</td><td>&minus;2 (max loss)</td></tr>
+</tbody>
+</table>
+<p>Breakeven \(S_T=33\); max profit $3 (when \(S_T\le30\)), max loss $2 (when \(S_T\ge35\)). Note the bull and bear put spreads on the same strikes are mirror images and their profits sum to $1 (the strike gap minus nothing), reflecting that one is long what the other is short.</p>
+
+<h4>9c. Bear spread (general) and box spread</h4>
+<div class="concept">
+A <strong>bear spread</strong> profits from a <em>moderate fall</em>: buy the high-strike option and sell the low-strike option (puts give a debit, calls give a credit). A <strong>box spread</strong> = bull call spread + bear put spread on the <em>same</em> strikes \(K_1,K_2\): buy call \(K_1\), sell call \(K_2\), buy put \(K_2\), sell put \(K_1\). Its payoff is a <em>constant</em> \(K_2-K_1\) regardless of \(S_T\), so it behaves like a zero-coupon bond. If its market cost differs from \((K_2-K_1)e^{-rT}\), there is an arbitrage.
+</div>
+
+<h4>9d. Butterfly spread</h4>
+<div class="concept">
+A <strong>butterfly spread</strong> profits when the price <em>stays near the middle strike</em> (a low-volatility bet). Using calls with strikes \(K_1<K_2<K_3\) (equally spaced): <strong>buy 1 call at \(K_1\), sell 2 calls at \(K_2\), buy 1 call at \(K_3\)</strong>. It is a small net debit; the maximum loss is that debit; the maximum profit \(=K_2-K_1-\text{cost}\) occurs at \(S_T=K_2\).
+</div>
+
+<p><strong>Butterfly from calls</strong> (Hull Week 11): \(K_1=15,K_2=17.5,K_3=20\) costing $4, $2, $0.50. Initial cost \(=(4+0.50)-(2\times2)=4.5-4=0.5\).</p>
+<table class="cmp">
+<thead><tr><th>Range of \(S_T\)</th><th>Buy \(K=15\)</th><th>Sell 2 \(\times\) \(K=17.5\)</th><th>Buy \(K=20\)</th><th>Total payoff</th><th>Profit (payoff &minus; 0.5)</th></tr></thead>
+<tbody>
+<tr><td>\(S_T \le 15\)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>&minus;0.5 (max loss)</td></tr>
+<tr><td>\(15 < S_T \le 17.5\)</td><td>\(S_T-15\)</td><td>0</td><td>0</td><td>\(S_T-15\)</td><td>\(S_T-15.5\)</td></tr>
+<tr><td>\(17.5 < S_T \le 20\)</td><td>\(S_T-15\)</td><td>\(-2(S_T-17.5)\)</td><td>0</td><td>\(20-S_T\)</td><td>\(19.5-S_T\)</td></tr>
+<tr><td>\(S_T > 20\)</td><td>\(S_T-15\)</td><td>\(-2(S_T-17.5)\)</td><td>\(S_T-20\)</td><td>0</td><td>&minus;0.5 (max loss)</td></tr>
+</tbody>
+</table>
+<p>Max profit \(=17.5-15-0.5=2.0\) at \(S_T=17.5\). Breakevens at \(S_T=15.5\) and \(S_T=19.5\). The position loses (its full $0.50) when \(S_T<15.5\) or \(S_T>19.5\), the wings.</p>
+
+<p><strong>Butterfly from puts</strong> (practice question, strikes $55,$60,$65 at $3,$5,$8): buy 1 put at $55, sell 2 puts at $60, buy 1 put at $65. Initial cost \(=(3+8)-(2\times5)=11-10=1\).</p>
+<table class="cmp">
+<thead><tr><th>Range of \(S_T\)</th><th>Buy put \(K=55\)</th><th>Sell 2 puts \(K=60\)</th><th>Buy put \(K=65\)</th><th>Total payoff</th><th>Profit (payoff &minus; 1)</th></tr></thead>
+<tbody>
+<tr><td>\(S_T \le 55\)</td><td>\(55-S_T\)</td><td>\(-2(60-S_T)\)</td><td>\(65-S_T\)</td><td>0</td><td>&minus;1 (max loss)</td></tr>
+<tr><td>\(55 < S_T \le 60\)</td><td>0</td><td>\(-2(60-S_T)\)</td><td>\(65-S_T\)</td><td>\(S_T-55\)</td><td>\(S_T-56\)</td></tr>
+<tr><td>\(60 < S_T \le 65\)</td><td>0</td><td>0</td><td>\(65-S_T\)</td><td>\(65-S_T\)</td><td>\(64-S_T\)</td></tr>
+<tr><td>\(S_T > 65\)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>&minus;1 (max loss)</td></tr>
+</tbody>
+</table>
+<p>Max profit \(=60-55-1=4\) at \(S_T=60\). Breakevens at \(S_T=56\) and \(S_T=64\). <strong>Loss range:</strong> the butterfly loses (its full $1) whenever \(S_T<56\) or \(S_T>64\); it makes money only inside the narrow band \(56<S_T<64\).</p>
+
+<h4>9e. Calendar spread</h4>
+<div class="concept">
+A <strong>calendar (time) spread</strong> uses the <em>same strike \(K\)</em> but <em>different maturities</em> \(T_1<T_2\): sell the near-dated option (\(T_1\)), buy the far-dated option (\(T_2\)). Net debit. Evaluated at the near expiry \(T_1\): best outcome is \(S_T\approx K\) (the short option you wrote expires near worthless while your long option keeps its time value); a large move either way produces a loss roughly equal to the initial cost. It is a bet on <em>low</em> near-term movement plus retained long-dated time value. A <strong>reverse calendar spread</strong> (buy near, sell far) profits from a <em>large</em> move and so belongs to the volatility-betting family.
+</div>
+
+<h3>10. Combinations (options of DIFFERENT types)</h3>
+
+<h4>10a. Straddle</h4>
+<div class="concept">
+A <strong>straddle</strong> = <strong>buy 1 call + buy 1 put at the same strike \(K\)</strong> and same expiry. It profits from a <em>large move in either direction</em> (a long-volatility bet); the worst case is \(S_T=K\), where both legs expire worthless. Breakevens are \(K \pm (\text{total premium})\); max loss = total premium.
+</div>
+
+<p><strong>Straddle</strong> (Hull Week 11): call \(K=60\) costs $6, put \(K=60\) costs $4, total premium $10.</p>
+<table class="cmp">
+<thead><tr><th>Range of \(S_T\)</th><th>Long call payoff</th><th>Long put payoff</th><th>Total payoff</th><th>Profit (payoff &minus; 10)</th></tr></thead>
+<tbody>
+<tr><td>\(S_T \le 60\)</td><td>0</td><td>\(60-S_T\)</td><td>\(60-S_T\)</td><td>\(50-S_T\)</td></tr>
+<tr><td>\(S_T > 60\)</td><td>\(S_T-60\)</td><td>0</td><td>\(S_T-60\)</td><td>\(S_T-70\)</td></tr>
+</tbody>
+</table>
+<p>Spot checks: \(S_T=60\Rightarrow\) profit \(=-10\) (max loss); \(S_T=90\Rightarrow 90-70=+20\); \(S_T=55\Rightarrow 50-55=-5\). Breakevens at \(S_T=50\) and \(S_T=70\). <strong>Loss range:</strong> the straddle loses money for \(50<S_T<70\); it is profitable only outside that band.</p>
+
+<h4>10b. Strangle</h4>
+<div class="concept">
+A <strong>strangle</strong> = <strong>buy 1 OTM put at lower strike \(K_1\) + buy 1 OTM call at higher strike \(K_2\)</strong> (\(K_1<K_2\)), same expiry. Like a straddle but cheaper (both legs start OTM); it needs a <em>bigger</em> move to pay off. The price must travel past \(K_2+\text{premium}\) up or below \(K_1-\text{premium}\) down. A <strong>short strangle</strong> (sell both) profits if the price stays between the strikes, with large tail risk.
+</div>
+
+<p><strong>Strangle bought</strong> (Hull Week 10 practice): buy put \(K_1=45\) for $3, buy call \(K_2=50\) for $2, total premium $5.</p>
+<table class="cmp">
+<thead><tr><th>Range of \(S_T\)</th><th>Long put (K=45)</th><th>Long call (K=50)</th><th>Total payoff</th><th>Profit (payoff &minus; 5)</th></tr></thead>
+<tbody>
+<tr><td>\(S_T \le 45\)</td><td>\(45-S_T\)</td><td>0</td><td>\(45-S_T\)</td><td>\(40-S_T\)</td></tr>
+<tr><td>\(45 < S_T < 50\)</td><td>0</td><td>0</td><td>0</td><td>&minus;5 (max loss)</td></tr>
+<tr><td>\(S_T \ge 50\)</td><td>0</td><td>\(S_T-50\)</td><td>\(S_T-50\)</td><td>\(S_T-55\)</td></tr>
+</tbody>
+</table>
+<p>Breakevens at \(S_T=40\) and \(S_T=55\); the flat maximum loss of $5 runs across the whole middle band \(45\le S_T\le50\). Pattern of profit: a flat-bottomed valley, profitable only below 40 or above 55.</p>
+
+<p><strong>Strangle sold</strong> (Hull Week 11): sell 6-month call \(K=50\) for $3 and sell 6-month put \(K=40\) for $4. Premium received $7. The seller profits whenever the buyer's total payoff is less than $7.</p>
+<div class="calc"><pre>
+Total payoff to the strangle BUYER = max(40 - ST, 0) + max(ST - 50, 0)
+Seller profits while that payoff < 7:
+  Downside: 40 - ST < 7  ->  ST > 33
+  Upside:   ST - 50 < 7  ->  ST < 57
+SELLER PROFIT RANGE:  33 < ST < 57
+Between the strikes (40 to 50) payoff is 0, so seller keeps the full $7.
+Max profit = $7 (when 40 <= ST <= 50);  losses grow without limit outside 33..57.
+</pre></div>
+
+<h4>10c. Strip and strap</h4>
+<div class="concept">
+Both are volatility bets on the same strike \(K\) and expiry, with a directional tilt.
+<ul>
+<li><strong>Strip</strong> = <strong>buy 1 call + buy 2 puts</strong> (same \(K\)). Profits from a big move, <em>more</em> from a fall. The investor expects high volatility but leans <em>bearish</em>: the downside slope is twice as steep as the upside.</li>
+<li><strong>Strap</strong> = <strong>buy 2 calls + buy 1 put</strong> (same \(K\)). Profits from a big move, <em>more</em> from a rise. The investor expects high volatility but leans <em>bullish</em>: the upside slope is twice as steep.</li>
+</ul>
+The difference between strip and strap is purely the directional bias; both lose the most at \(S_T=K\).
+</div>
+
+<h3>11. Which view does each strategy express? (one-glance summary)</h3>
+<table class="cmp">
+<thead><tr><th>Strategy</th><th>Construction</th><th>Direction view</th><th>Volatility view</th><th>Max loss</th></tr></thead>
+<tbody>
+<tr><td>Long call</td><td>Buy 1 call</td><td>Bullish</td><td>Long vol</td><td>Premium</td></tr>
+<tr><td>Long put</td><td>Buy 1 put</td><td>Bearish</td><td>Long vol</td><td>Premium</td></tr>
+<tr><td>Bull spread</td><td>Buy low \(K\), sell high \(K\) (calls or puts)</td><td>Moderately bullish</td><td>Neutral</td><td>Capped</td></tr>
+<tr><td>Bear spread</td><td>Buy high \(K\), sell low \(K\)</td><td>Moderately bearish</td><td>Neutral</td><td>Capped</td></tr>
+<tr><td>Butterfly</td><td>Buy \(K_1\), sell 2 \(K_2\), buy \(K_3\)</td><td>Neutral (pin near \(K_2\))</td><td>Short vol</td><td>Net debit</td></tr>
+<tr><td>Calendar</td><td>Sell near \(T_1\), buy far \(T_2\), same \(K\)</td><td>Neutral near term</td><td>Short near-term vol</td><td>Net debit</td></tr>
+<tr><td>Straddle</td><td>Buy call + put, same \(K\)</td><td>Direction-neutral</td><td>Long vol (big)</td><td>Total premium</td></tr>
+<tr><td>Strangle</td><td>Buy OTM put + OTM call</td><td>Direction-neutral</td><td>Long vol (bigger move needed)</td><td>Total premium</td></tr>
+<tr><td>Strip</td><td>1 call + 2 puts, same \(K\)</td><td>Bearish tilt</td><td>Long vol</td><td>Total premium</td></tr>
+<tr><td>Strap</td><td>2 calls + 1 put, same \(K\)</td><td>Bullish tilt</td><td>Long vol</td><td>Total premium</td></tr>
+</tbody>
+</table>
+
+<h3>12. Fully worked exam-style examples</h3>
+
+<div class="scenario">
+<p class="sc-q"><strong>Example 1 (writing a put, practice sessional).</strong> You write a put contract, \(K=40\), expiry 3 months, current stock $41, on 100 shares. What have you committed to? How much could you gain or lose?</p>
+<p class="sc-a"><strong>Commitment:</strong> writing (selling) a put means you have the <em>obligation to buy</em> 100 shares at $40 each (total $4,000) if the holder exercises, which they will do whenever \(S_T<40\). You receive the premium up front. <strong>Maximum gain</strong> = the premium received (occurs if \(S_T\ge40\) and the put expires worthless; the option is OTM for the holder). <strong>Maximum loss</strong> occurs if the stock falls to $0: you must still buy at $40, losing \(40\times100=4000\), that is $4,000 on the shares, partly offset by the premium, so max loss = ($4,000 minus premium received). Profit per share \(=\text{premium}-\max(40-S_T,0)\).</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Example 2 (speculation: stock vs calls, practice sessional).</strong> \(S_0=29\); a 3-month call with \(K=30\) costs $2.90; you have $5,800.</p>
+<p class="sc-a"><strong>Strategy A (buy stock):</strong> \(5800/29 = 200\) shares. <strong>Strategy B (buy calls):</strong> \(5800/2.90 = 2000\) call options (on 2000 shares, i.e. 20 standard 100-share contracts).
+<div class="calc"><pre>
+Suppose ST = 40 (stock rises sharply):
+  Stock:  200 * (40 - 29)            = +2,200   (return +37.9%)
+  Calls:  2000 * (40 - 30) - 5800    = 20000 - 5800 = +14,200  (return +245%)
+Suppose ST = 25 (stock falls):
+  Stock:  200 * (25 - 29)            = -800     (return -13.8%)
+  Calls:  options expire worthless   = -5,800   (return -100%)
+</pre></div>
+The options give far greater leverage: a much larger percentage gain if the stock rises, but you lose the entire $5,800 if \(S_T\le30\). Options magnify both the upside and the downside.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Example 3 (sell a European call, Hull Week 9/11).</strong> Sell a European call for $4, \(S_0=47\), \(K=50\). When is there a profit? When is it exercised? Describe the diagram.</p>
+<p class="sc-a"><strong>Profit:</strong> the writer keeps the $4 unless the call pays out more than $4, i.e. profits when \(S_T<54\) (because profit \(=4-\max(S_T-50,0)\), which stays positive until \(S_T-50>4\)). <strong>Exercise:</strong> the holder exercises whenever \(S_T>50\). If \(S_T<50\) the option is not exercised and the writer keeps the full $4. If \(50<S_T<54\) the option is exercised but the writer still nets between $0 and $4. <strong>Diagram (short call):</strong> horizontal at \(+4\) for \(S_T\le50\), kink at \(S_T=50\), then a 45-degree downward line; crosses zero at the breakeven \(S_T=54\); loss is unlimited as \(S_T\) rises.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Example 4 (long call, Hull Week 11).</strong> Buy a European call for $5, \(K=100\), held to maturity. When does the holder profit? When exercised? Describe the diagram.</p>
+<p class="sc-a"><strong>Profit:</strong> when \(S_T>105\), since profit \(=\max(S_T-100,0)-5\) is positive once \(S_T-100>5\). <strong>Exercise:</strong> whenever \(S_T>100\). Note that for \(100<S_T<105\) the option is exercised but the holder still takes an overall loss (the payoff is less than the $5 premium). <strong>Diagram (long call):</strong> horizontal at \(-5\) for \(S_T\le100\), kink at \(S_T=100\), then a 45-degree upward line; crosses zero at \(S_T=105\); unlimited gain above that.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Example 5 (short put, practice sessional).</strong> The party with the short position sells a European put for $8, \(K=60\), held to maturity. When does the seller profit? When is it exercised? Describe the diagram.</p>
+<p class="sc-a"><strong>Profit:</strong> profit \(=8-\max(60-S_T,0)\); positive while \(60-S_T<8\), i.e. for \(S_T>52\). <strong>Exercise:</strong> the holder exercises whenever \(S_T<60\). If \(S_T\ge60\) the put expires worthless and the seller keeps the full $8; if \(52<S_T<60\) it is exercised but the seller still nets $0 to $8. <strong>Diagram (short put):</strong> rises from \(-(60-8)=-52\) at \(S_T=0\) up a 45-degree line to the kink at \(S_T=60\); flat at \(+8\) for \(S_T\ge60\); breakeven at \(S_T=52\). Maximum loss $52 at \(S_T=0\), maximum gain $8.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Example 6.</strong> Bull and bear spreads from puts \(K=30\) ($4) and \(K=35\) ($7), with profit and payoff tables.</p>
+<p class="sc-a">Fully tabulated in Section 9b above. Summary: <em>bull put spread</em> (buy $30 put, sell $35 put) is a $3 credit, profit ranges from \(-2\) (if \(S_T\le30\)) to \(+3\) (if \(S_T\ge35\)), breakeven $32. <em>Bear put spread</em> (buy $35 put, sell $30 put) is a $2 debit, profit ranges from \(+3\) (if \(S_T\le30\)) to \(-2\) (if \(S_T\ge35\)), breakeven $33.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Example 7.</strong> Butterfly from puts \(K=55,60,65\) at $3,$5,$8: table and loss range.</p>
+<p class="sc-a">Fully tabulated in Section 9d. Initial cost $1; max profit $4 at \(S_T=60\); breakevens $56 and $64. <strong>Loss range:</strong> \(S_T<56\) or \(S_T>64\) (the position loses its full $1 in both wings).</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Example 8.</strong> Butterfly from calls \(K=15,17.5,20\) at $4,$2,$0.50: cost and profit table.</p>
+<p class="sc-a">Fully tabulated in Section 9d. Initial cost \(=(4+0.5)-2(2)=0.5\), that is $0.50; max profit $2 at \(S_T=17.5\); breakevens $15.50 and $19.50; loses $0.50 if \(S_T<15.5\) or \(S_T>19.5\).</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Example 9 (Hull Week 11).</strong> A trader SELLS a strangle: call \(K=50\) for $3 + put \(K=40\) for $4. For what range of \(S_T\) does the trader profit?</p>
+<p class="sc-a">Premium received $7. The seller profits while the buyer's total payoff \(\max(40-S_T,0)+\max(S_T-50,0)<7\): downside \(40-S_T<7\Rightarrow S_T>33\); upside \(S_T-50<7\Rightarrow S_T<57\). <strong>Profit range \(33<S_T<57\).</strong> See the worked box in Section 10b.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Example 10 (Hull Week 11).</strong> Straddle: call \(K=60\) for $6 + put \(K=60\) for $4. Profit table and loss range.</p>
+<p class="sc-a">Tabulated in Section 10a. Total premium $10; breakevens $50 and $70; max loss $10 at \(S_T=60\). <strong>The straddle leads to a loss for \(50<S_T<70\).</strong></p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Example 11 (Hull Week 10/11).</strong> A trader BUYS a strangle: call \(K=50\) for $2 + put \(K=45\) for $3. What is the profit pattern?</p>
+<p class="sc-a">Total premium $5. Profit \(=\max(45-S_T,0)+\max(S_T-50,0)-5\). Breakevens at \(S_T=40\) (downside) and \(S_T=55\) (upside); flat maximum loss of $5 for \(45\le S_T\le50\). Profit pattern: a flat-bottomed valley, gaining only when \(S_T<40\) or \(S_T>55\), with profit rising one-for-one outside the strikes. (Full table in Section 10b.)</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Example 12 (Hull Week 11).</strong> An investor expects a big jump but does not know the direction. Identify six strategies and explain the differences.</p>
+<p class="sc-a">All six are <em>long-volatility</em> bets (they profit from a large move either way):
+<ol>
+<li><strong>Straddle</strong> (buy call + put, same \(K\)): symmetric, profits from a move up or down equally; highest cost.</li>
+<li><strong>Strangle</strong> (buy OTM put + OTM call): cheaper than a straddle, but needs a <em>larger</em> move to break even.</li>
+<li><strong>Strip</strong> (1 call + 2 puts): long volatility with a <em>bearish</em> tilt (gains twice as fast on the way down).</li>
+<li><strong>Strap</strong> (2 calls + 1 put): long volatility with a <em>bullish</em> tilt (gains twice as fast on the way up).</li>
+<li><strong>Reverse calendar spread</strong> (buy near-dated, sell far-dated, same \(K\)): profits if a large move happens before the near expiry.</li>
+<li><strong>Reverse butterfly spread</strong> (sell \(K_1\), buy 2 \(K_2\), sell \(K_3\)): the inverse of a butterfly; profits when the price moves <em>away</em> from the middle strike.</li>
+</ol>
+Differences: the straddle and strangle are direction-neutral (strangle is cheaper but slower to pay); strip and strap add a downward or upward bias; the reverse calendar and reverse butterfly are the volatility-positive inverses of the neutral calendar and butterfly.</p>
+</div>
+
+<h3>13. Likely exam questions</h3>
+
+<div class="mcq">
+<strong>MCQ 1.</strong> In a short put position, the writer has:<br>
+(A) the right to sell at \(K\) &nbsp; (B) the right to buy at \(K\) &nbsp; (C) the obligation to buy at \(K\) &nbsp; (D) the obligation to sell at \(K\)<br>
+<strong>Answer: (C).</strong> The writer of a put is obligated to <em>buy</em> the asset at \(K\) if the holder exercises (which happens when \(S_T<K\)). The buyer holds the right.
+</div>
+
+<div class="mcq">
+<strong>MCQ 2.</strong> A long call with \(K=100\) bought for $5 breaks even at \(S_T=\)<br>
+(A) 95 &nbsp; (B) 100 &nbsp; (C) 105 &nbsp; (D) 110<br>
+<strong>Answer: (C).</strong> Breakeven \(=K+c=100+5=105\). Below 105 (even if exercised between 100 and 105) the holder is net negative.
+</div>
+
+<div class="mcq">
+<strong>MCQ 3.</strong> The lower bound for a European call on a non-dividend stock is:<br>
+(A) \(K-S_0\) &nbsp; (B) \(S_0-K\) &nbsp; (C) \(S_0-Ke^{-rT}\) &nbsp; (D) \(Ke^{-rT}-S_0\)<br>
+<strong>Answer: (C).</strong> \(c\ge\max(S_0-Ke^{-rT},0)\). Option (D) is the put lower bound.
+</div>
+
+<div class="mcq">
+<strong>MCQ 4.</strong> Put-call parity for European options (no dividends) states:<br>
+(A) \(c+S_0=p+Ke^{-rT}\) &nbsp; (B) \(c+Ke^{-rT}=p+S_0\) &nbsp; (C) \(c-p=Ke^{-rT}-S_0\) &nbsp; (D) \(c+p=S_0+Ke^{-rT}\)<br>
+<strong>Answer: (B).</strong> Rearranging gives \(c-p=S_0-Ke^{-rT}\), so (A) and (C) have the sign reversed and (D) is wrong.
+</div>
+
+<div class="mcq">
+<strong>MCQ 5.</strong> An investor expects a large move but is unsure of direction and wants the cheapest setup. Best choice:<br>
+(A) bull spread &nbsp; (B) butterfly &nbsp; (C) strangle &nbsp; (D) covered call<br>
+<strong>Answer: (C).</strong> A strangle (OTM put + OTM call) is a long-volatility, direction-neutral bet and costs less than a straddle. Butterfly and covered call are short-volatility / capped-upside.
+</div>
+
+<div class="mcq">
+<strong>MCQ 6.</strong> A butterfly spread is most profitable when the stock price at expiry is:<br>
+(A) far below \(K_1\) &nbsp; (B) far above \(K_3\) &nbsp; (C) near the middle strike \(K_2\) &nbsp; (D) exactly at \(K_1\)<br>
+<strong>Answer: (C).</strong> Maximum profit \(=K_2-K_1-\text{cost}\) occurs at \(S_T=K_2\). The wings give the (small) maximum loss.
+</div>
+
+<div class="mcq">
+<strong>MCQ 7.</strong> Which strategy has a bullish directional bias while still betting on high volatility?<br>
+(A) strip &nbsp; (B) strap &nbsp; (C) straddle &nbsp; (D) short strangle<br>
+<strong>Answer: (B).</strong> A strap is 2 calls + 1 put (upside gains twice as fast). A strip (1 call + 2 puts) is the bearish-tilted counterpart.
+</div>
+
+<div class="mcq">
+<strong>MCQ 8.</strong> An American option compared with an otherwise identical European option is worth:<br>
+(A) always less &nbsp; (B) always exactly the same &nbsp; (C) at least as much &nbsp; (D) cannot be compared<br>
+<strong>Answer: (C).</strong> \(C\ge c,\ P\ge p\). The American holder has all the European rights plus early exercise, so it can never be worth less.
+</div>
+
+<div class="mcq">
+<strong>MCQ 9.</strong> A trader sells a straddle at \(K=60\) collecting $10 total. The position is profitable for:<br>
+(A) \(S_T<50\) only &nbsp; (B) \(S_T>70\) only &nbsp; (C) \(50<S_T<70\) &nbsp; (D) all \(S_T\)<br>
+<strong>Answer: (C).</strong> The seller's profit mirrors the buyer's: the buyer loses inside \(50\) to \(70\), so the seller gains there (max $10 at \(S_T=60\)), with unlimited loss outside.
+</div>
+
+<div class="mcq">
+<strong>MCQ 10.</strong> The time value of an option is:<br>
+(A) the option price minus the strike &nbsp; (B) the intrinsic value &nbsp; (C) the option price minus the intrinsic value &nbsp; (D) always zero for a call<br>
+<strong>Answer: (C).</strong> Time value \(=\) option price \(-\) intrinsic value, where intrinsic value is \(\max(S-K,0)\) for a call and \(\max(K-S,0)\) for a put.
+</div>
+
+<div class="qa">
+<strong>Conceptual long answer 1.</strong> Explain, using a no-arbitrage argument, why an American option is always worth at least as much as a European option with the same terms.<br>
+<em>Model answer.</em> The holder of an American option can do everything a European holder can (hold to expiry and exercise then) and in addition may exercise early at any time. A larger set of rights cannot be worth less than a subset. If the American option ever traded below the European one, an arbitrageur would buy the American and write (sell) the European, collecting the price difference today. The two have identical obligations except that the American gives a costless extra right (early exercise), so the arbitrageur faces no net liability and locks in a riskless profit. Because such free money cannot persist in an arbitrage-free market, \(C\ge c\) and \(P\ge p\) must hold at all times.
+</div>
+
+<div class="qa">
+<strong>Conceptual long answer 2.</strong> Derive put-call parity from two portfolios and explain what it links and why it is useful.<br>
+<em>Model answer.</em> Form Portfolio A = one European call + a zero-coupon bond paying \(K\) at \(T\) (cost \(c+Ke^{-rT}\)), and Portfolio C = one European put + one share (cost \(p+S_0\)). At maturity, if \(S_T>K\), A is worth \((S_T-K)+K=S_T\) and C is worth \(0+S_T=S_T\); if \(S_T<K\), A is worth \(0+K=K\) and C is worth \((K-S_T)+S_T=K\). In every state both equal \(\max(S_T,K)\). Two portfolios with identical payoffs in all states must have equal prices today, so \(c+Ke^{-rT}=p+S_0\). It links the four quantities \(c,p,S_0,Ke^{-rT}\): given any three you solve the fourth, so a call can be priced from a put (and vice versa), and any violation signals an arbitrage (as in the put example where \(p=1<2.01\)).
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Worked problem A.</strong> A March call to buy a share for $50 costs $2.50 and is held to March (practice sessional). When does the holder profit? When is it exercised? Describe the diagram.</p>
+<p class="sc-a"><strong>Profit:</strong> when \(S_T>52.50\) (breakeven \(=K+c=50+2.50\)). <strong>Exercise:</strong> whenever \(S_T>50\); for \(50<S_T<52.50\) it is exercised at a net loss. <strong>Diagram (long call):</strong> flat at \(-2.50\) up to \(S_T=50\), kink, then 45-degree rise, crossing zero at $52.50; unlimited upside.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Worked problem B.</strong> A European put to sell a share for $40 costs $3, with current stock price \(S_0=42\) (Hull Week 9, the long-put variant). When does the buyer profit and when is it exercised? Describe the diagram.</p>
+<p class="sc-a"><strong>Profit:</strong> here \(K=40\) and \(p=3\), so profit \(=\max(40-S_T,0)-3\), which is positive when \(S_T<37\) (breakeven \(=K-p=40-3\)). <strong>Exercise:</strong> whenever \(S_T<40\); for \(37<S_T<40\) it is exercised but the buyer still nets a loss up to $3. <strong>Diagram (long put):</strong> high on the left (max profit \(40-3=37\) at \(S_T=0\)), sloping down to the kink at \(S_T=40\), flat at \(-3\) thereafter; breakeven at $37.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Worked problem C.</strong> A trader buys a call \(K=45\) for $3 and a put \(K=40\) for $4, same maturity (practice sessional). This is a long strangle. Build the profit table and give breakevens.</p>
+<p class="sc-a">Total premium $7.
+<table class="cmp">
+<thead><tr><th>Range of \(S_T\)</th><th>Long put (K=40)</th><th>Long call (K=45)</th><th>Total payoff</th><th>Profit (&minus;7)</th></tr></thead>
+<tbody>
+<tr><td>\(S_T\le40\)</td><td>\(40-S_T\)</td><td>0</td><td>\(40-S_T\)</td><td>\(33-S_T\)</td></tr>
+<tr><td>\(40<S_T<45\)</td><td>0</td><td>0</td><td>0</td><td>&minus;7 (max loss)</td></tr>
+<tr><td>\(S_T\ge45\)</td><td>0</td><td>\(S_T-45\)</td><td>\(S_T-45\)</td><td>\(S_T-52\)</td></tr>
+</tbody>
+</table>
+Breakevens at \(S_T=33\) and \(S_T=52\); flat maximum loss $7 across \(40\le S_T\le45\). Profits below 33 or above 52.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Worked problem D.</strong> Compute the lower bound for a 6-month European put on a non-dividend stock with \(S_0=35\), \(K=40\), \(r=5\%\). Is a market price of $1 an arbitrage?</p>
+<p class="sc-a"><div class="calc"><pre>
+Ke^(-rT) = 40 * e^(-0.05 * 0.5) = 40 * e^(-0.025) = 40 * 0.97531 = 39.012
+Lower bound:  p >= Ke^(-rT) - S0 = 39.012 - 35 = 4.012  ~ $4.01
+</pre></div>
+A market price of $1 is below $4.01, so yes it is an arbitrage. Borrow $38, buy the stock and the put; you are guaranteed a profit (shown in Section 7's put arbitrage box).</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Worked problem E.</strong> Using put-call parity, find the call price when \(S_0=50\), \(p=4\), \(K=50\), \(r=6\%\), \(T=1\).</p>
+<p class="sc-a"><div class="calc"><pre>
+c = p + S0 - Ke^(-rT)
+  = 4 + 50 - 50 * e^(-0.06 * 1)
+  = 4 + 50 - 50 * 0.941765
+  = 4 + 50 - 47.088
+  = 6.912  ~ $6.91
+</pre></div>
+The 1-year ATM call is worth about $6.91.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Worked problem F.</strong> Build the profit and payoff table for a bull spread using calls: buy \(K_1=40\) for $5, sell \(K_2=45\) for $2.</p>
+<p class="sc-a">Net cost (debit) $3.
+<table class="cmp">
+<thead><tr><th>Range of \(S_T\)</th><th>Long call (K=40)</th><th>Short call (K=45)</th><th>Total payoff</th><th>Profit (&minus;3)</th></tr></thead>
+<tbody>
+<tr><td>\(S_T\le40\)</td><td>0</td><td>0</td><td>0</td><td>&minus;3 (max loss)</td></tr>
+<tr><td>\(40<S_T<45\)</td><td>\(S_T-40\)</td><td>0</td><td>\(S_T-40\)</td><td>\(S_T-43\)</td></tr>
+<tr><td>\(S_T\ge45\)</td><td>\(S_T-40\)</td><td>\(-(S_T-45)\)</td><td>5</td><td>+2 (max profit)</td></tr>
+</tbody>
+</table>
+Breakeven \(S_T=43\); max profit $2 (\(=K_2-K_1-\text{cost}=5-3\)), max loss $3.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Worked problem G.</strong> A trader sells a straddle at \(K=70\): call $5 + put $5 (premium $10). For what range of \(S_T\) does the seller make money, and what is the maximum profit?</p>
+<p class="sc-a">The seller is short the straddle, so profit \(=10-\max(70-S_T,0)-\max(S_T-70,0)\). This is positive when the buyer's payoff is below $10: downside \(70-S_T<10\Rightarrow S_T>60\); upside \(S_T-70<10\Rightarrow S_T<80\). <strong>Seller profits for \(60<S_T<80\)</strong>, with maximum profit $10 at \(S_T=70\) and unlimited loss outside that band.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Worked problem H.</strong> Construct a bear spread using <em>calls</em>: sell \(K_1=30\) for $7, buy \(K_2=35\) for $4. Show the profit table and state the view.</p>
+<p class="sc-a">Net credit received $3. A bear spread profits from a fall.
+<table class="cmp">
+<thead><tr><th>Range of \(S_T\)</th><th>Short call (K=30)</th><th>Long call (K=35)</th><th>Total payoff</th><th>Profit (+3)</th></tr></thead>
+<tbody>
+<tr><td>\(S_T\le30\)</td><td>0</td><td>0</td><td>0</td><td>+3 (max profit)</td></tr>
+<tr><td>\(30<S_T<35\)</td><td>\(-(S_T-30)\)</td><td>0</td><td>\(-(S_T-30)\)</td><td>\(33-S_T\)</td></tr>
+<tr><td>\(S_T\ge35\)</td><td>\(-(S_T-30)\)</td><td>\(S_T-35\)</td><td>&minus;5</td><td>&minus;2 (max loss)</td></tr>
+</tbody>
+</table>
+Breakeven \(S_T=33\); max profit $3 (\(S_T\le30\)), max loss $2 (\(S_T\ge35\)). View: moderately bearish, defined risk.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Worked problem I.</strong> A strip is built on \(K=50\): call $4 + 2 puts $3 each (total premium $10). Give the profit at \(S_T=30\), \(S_T=50\), and \(S_T=70\), and identify the bias.</p>
+<p class="sc-a"><div class="calc"><pre>
+Strip payoff = max(ST-50,0) + 2*max(50-ST,0); premium = 4 + 2*3 = 10
+ST = 30:  call 0,  2 puts 2*(50-30)=40  -> payoff 40, profit 40-10 = +30
+ST = 50:  both legs 0                    -> payoff 0,  profit       = -10 (max loss)
+ST = 70:  call 70-50=20, puts 0          -> payoff 20, profit 20-10 = +10
+</pre></div>
+The downside gain ($30 at a $20 fall) is double the upside gain ($10 at a $20 rise): the strip carries a <strong>bearish</strong> volatility bias. Breakevens: downside \(2(50-S_T)=10\Rightarrow S_T=45\); upside \(S_T-50=10\Rightarrow S_T=60\).</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Worked problem J.</strong> A protective put: long stock bought at \(S_0=100\), buy a put \(K=95\) for $4. State the maximum loss and the breakeven, and name the equivalent option shape.</p>
+<p class="sc-a">Below \(K=95\) the put lets you sell at $95, so the floor on the stock value is $95. Total cost is \(100+4=104\) outlay. <strong>Maximum loss</strong> \(=(100-95)+4=9\), that is $9 per share (the $5 drop to the strike plus the $4 premium). <strong>Breakeven</strong> \(=S_0+p=100+4=104\), that is $104 (the stock must rise to 104 to cover the premium). The profit diagram has the same shape as a <em>long call</em> (capped downside, unlimited upside), which is exactly what put-call parity predicts.</p>
+</div>
+
+<div class="callout">
+<strong>Final-exam checklist for this topic.</strong> (1) State who has the right vs obligation. (2) Write payoff with \(\max(\cdot,0)\); get profit by subtracting (long) or adding (short) the premium. (3) Find breakevens: \(K+c\) for calls, \(K-p\) for puts; \(K\pm\) total premium for straddles. (4) For bounds, discount \(K\) with \(e^{-rT}\) first. (5) For parity use \(c+Ke^{-rT}=p+S_0\). (6) For every spread/combination, build the three-or-four-column payoff table per price range, then the profit column, then read off max gain, max loss, and breakevens. (7) Label diagrams with axes \(S_T\) (horizontal) and profit (vertical), the kink at each strike, and the breakeven crossing.
+</div>
+
+</section>

@@ -1,0 +1,34 @@
+<section>
+  <div class="eyebrow">Reference</div>
+  <h2 id="formularef">Formula Reference <span class="badge new">given in the exam</span></h2>
+  <div class="callout">You are handed this formula sheet in the exam, so the marks are in knowing which formula answers which question and what every symbol means. The image is the exact sheet; the cards restate it cleanly with MathJax.</div>
+  <figure class="worksheet"><a href="slides/formula_sheet/page_01.png" target="_blank"><img loading="lazy" src="slides/formula_sheet/page_01.png" alt="Derivatives formula sheet"></a><figcaption>The exact Derivatives formula sheet provided in the exam. Click to enlarge.</figcaption></figure>
+  <div class="formula-grid">
+    <div class="formula-card"><div class="fc-name">Continuous compounding conversion</div>\[ R_c = m\ln\!\Big(1+\tfrac{R_m}{m}\Big),\quad R_m = m\big(e^{R_c/m}-1\big) \]</div>
+    <div class="formula-card"><div class="fc-name">Future and present value (continuous)</div>\[ FV = PV\,e^{rT},\quad PV = FV\,e^{-rT} \]</div>
+    <div class="formula-card"><div class="fc-name">Forward price</div>\[ F_0 = S_0 e^{rT},\quad F_0 = S_0 e^{(r-q)T} \]</div>
+    <div class="formula-card"><div class="fc-name">Optimal hedge ratio</div>\[ h^* = \rho\,\frac{\sigma_S}{\sigma_F} \]</div>
+    <div class="formula-card"><div class="fc-name">Optimal number of contracts</div>\[ N^* = \frac{h^*\,Q_A}{Q_F} \]</div>
+    <div class="formula-card"><div class="fc-name">Adjust portfolio beta with futures</div>\[ N^* = \frac{(\beta_{\text{orig}}-\beta_{\text{target}})\,V_A}{V_F} \]</div>
+    <div class="formula-card"><div class="fc-name">Put-call parity</div>\[ c + Ke^{-rT} = p + S_0 \]</div>
+    <div class="formula-card"><div class="fc-name">European option lower bounds</div>\[ c \ge S_0 - Ke^{-rT},\quad p \ge Ke^{-rT} - S_0 \]</div>
+    <div class="formula-card"><div class="fc-name">Black-Scholes (call)</div>\[ c = S_0 N(d_1) - Ke^{-rT}N(d_2) \]</div>
+    <div class="formula-card"><div class="fc-name">Black-Scholes d1, d2</div>\[ d_1 = \frac{\ln(S_0/K)+(r+\sigma^2/2)T}{\sigma\sqrt{T}},\ d_2 = d_1 - \sigma\sqrt{T} \]</div>
+    <div class="formula-card"><div class="fc-name">Two-asset portfolio risk</div>\[ \sigma_p = \sqrt{w_1^2\sigma_1^2 + w_2^2\sigma_2^2 + 2w_1 w_2 \rho\,\sigma_1\sigma_2} \]</div>
+    <div class="formula-card"><div class="fc-name">Option payoffs at maturity</div>\[ \text{long call } \max(S_T-K,0),\ \ \text{long put } \max(K-S_T,0) \]</div>
+  </div>
+  <h4>Which formula answers which question</h4>
+  <table class="cmp">
+    <thead><tr><th>If the question asks for...</th><th>Reach for</th></tr></thead>
+    <tbody>
+      <tr><td>Convert a quoted rate to continuous or annual</td><td>Continuous compounding conversion</td></tr>
+      <tr><td>The fair forward or futures price, or an arbitrage</td><td>\( F_0 = S_0 e^{rT} \) (or with yield q)</td></tr>
+      <tr><td>How much to hedge, how many contracts</td><td>\( h^* = \rho\sigma_S/\sigma_F \), then \( N^* = h^*Q_A/Q_F \)</td></tr>
+      <tr><td>Change a portfolio's beta with index futures</td><td>Beta-adjustment \( N^* \)</td></tr>
+      <tr><td>Price a put from a call (or vice versa)</td><td>Put-call parity</td></tr>
+      <tr><td>The cheapest an option can trade for</td><td>Lower bound</td></tr>
+      <tr><td>A European option price from volatility</td><td>Black-Scholes with d1, d2</td></tr>
+      <tr><td>Portfolio standard deviation</td><td>Two-asset portfolio risk</td></tr>
+    </tbody>
+  </table>
+</section>

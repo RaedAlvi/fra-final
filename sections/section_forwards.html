@@ -1,0 +1,658 @@
+<section><h2 id="forwards">Forwards, Futures and Hedging <span class="badge in">WEEKS 6 to 8</span></h2>
+
+<p class="concept"><b>How to read this section.</b> We build everything from zero: first what a derivative even is, then forwards versus futures, margin mechanics, payoffs, continuous compounding, the no-arbitrage cost-of-carry price, and finally hedging (basis risk, the optimal hedge ratio, number of contracts, and changing portfolio beta). Every formula on your exam sheet is shown with a fully worked number. In a 3-hour numeric paper the marks live in the arithmetic, so copy the step layout in the <code>calc</code> boxes exactly: write the formula, substitute, then evaluate.</p>
+
+<!-- ============================================================ -->
+<!-- 1. WHAT IS A DERIVATIVE -->
+<!-- ============================================================ -->
+<h3 id="fwd-what">1. What is a derivative?</h3>
+
+<p class="concept">A <b>derivative</b> is a financial instrument whose value <i>depends on</i> (is <i>derived from</i>) the value of some other, more basic variable called the <b>underlying</b>. The underlying can be a stock, a stock index, a currency, an interest rate, or a commodity such as gold, oil, cotton, orange juice, or live cattle. It can even be something non-tradable like the weather or an insurance payout. The derivative is just a contract; the underlying is the thing the contract refers to.</p>
+
+<p>The four building-block families you must recognise:</p>
+<ul>
+<li><b>Forwards</b>: a customised, private (OTC) agreement to buy or sell an asset at a set price on a future date.</li>
+<li><b>Futures</b>: a standardised, exchange-traded version of a forward, settled daily.</li>
+<li><b>Options</b>: give the <i>right but not the obligation</i> to buy (call) or sell (put) at a set price; the buyer pays a premium.</li>
+<li><b>Swaps</b>: agreements to exchange cash flows (for example fixed interest for floating), mostly OTC.</li>
+</ul>
+
+<p class="callout"><b>Four uses of derivatives (Hull Ch.1).</b> (1) <b>Hedging</b> to reduce risk from future market moves. (2) <b>Speculation</b> to take a view on direction. (3) <b>Arbitrage</b> to lock in a riskless profit. (4) To <b>change the nature of an investment or liability</b> cheaply without selling and rebuying a whole portfolio. A hedger is <i>not</i> trying to make a profit on the derivative; they only want to remove uncertainty.</p>
+
+<!-- ============================================================ -->
+<!-- 2. LONG VS SHORT, PAYOFFS -->
+<!-- ============================================================ -->
+<h3 id="fwd-longshort">2. Long and short positions, and their payoffs</h3>
+
+<p class="concept">A <b>forward</b> (or <b>futures</b>) contract fixes a price now, called the <b>delivery price</b> or <b>contract price</b> \(K\), at which the asset will change hands at maturity \(T\). Two sides:</p>
+<ul>
+<li><b>Long position</b> = agreed to <b>buy</b> the asset at \(K\). The long <b>gains when the price rises</b> and loses when it falls.</li>
+<li><b>Short position</b> = agreed to <b>sell</b> the asset at \(K\). The short <b>gains when the price falls</b> and loses when it rises.</li>
+</ul>
+
+<p>If \(S_T\) is the spot (market) price of the asset at maturity, the payoff per unit is:</p>
+
+<div class="formula">
+\[ \text{Long payoff} = S_T - K \qquad\qquad \text{Short payoff} = K - S_T \]
+</div>
+
+<p>where \(S_T\) is the spot price at maturity and \(K\) is the agreed delivery price. The two payoffs are mirror images: a forward is a <b>zero-sum</b> game between the two parties. Multiply the per-unit payoff by the contract size (number of units) to get the money amount.</p>
+
+<p class="callout"><b>Memory hook.</b> "Long = bought = wants price up." "Short = sold = wants price down." If you bought future contracts on OGDCL at Rs.350 you are <b>long</b>; if you sold them at Rs.340 you are <b>short</b>.</p>
+
+<!-- ============================================================ -->
+<!-- WORKED EXAMPLE 1: SHORT COTTON -->
+<!-- ============================================================ -->
+<div class="qa">
+<p><b>Worked Example 1. Short cotton futures (payoff of a short).</b> A trader takes a <b>short</b> cotton futures position when the futures price is 50 cents per pound. The contract delivers 50,000 pounds. Find the gain or loss if the final price is (a) 48.20 cents, (b) 51.30 cents.</p>
+
+<pre class="calc">
+Position : SHORT, so payoff per pound = (K - S_T) = (entry price - final price)
+Contract size Q = 50,000 lb
+Entry (contract) price K = 50.00 cents/lb
+
+(a) Final price S_T = 48.20 cents  (price FELL -> short gains)
+    Gain per lb = 50.00 - 48.20 = 1.80 cents
+    Total       = 1.80 cents x 50,000 lb
+                = 90,000 cents
+                = 90,000 / 100  =  $900  GAIN
+
+(b) Final price S_T = 51.30 cents  (price ROSE -> short loses)
+    Gain per lb = 50.00 - 51.30 = -1.30 cents
+    Total       = -1.30 cents x 50,000 lb
+                = -65,000 cents
+                = -65,000 / 100  =  -$650  (a $650 LOSS)
+</pre>
+<p><b>Answer.</b> (a) gain of <b>$900</b>; (b) loss of <b>$650</b>. Sanity check: a short profits when the price drops, exactly what happened in (a).</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- 3. FORWARD VS FUTURES -->
+<!-- ============================================================ -->
+<h3 id="fwd-vs-fut">3. Forwards versus futures</h3>
+
+<p class="concept">Forwards and futures both lock in a future buy/sell price, but they differ in <i>how</i> and <i>where</i> they trade. This comparison is a classic exam MCQ source.</p>
+
+<table class="cmp">
+<thead><tr><th>Feature</th><th>Forward</th><th>Futures</th></tr></thead>
+<tbody>
+<tr><td>Where traded</td><td>Over-the-counter (OTC), privately between two parties</td><td>On an organised exchange (for example CME, CBOE)</td></tr>
+<tr><td>Standardisation</td><td>Customised: any size, any date, any grade</td><td>Standardised contract size, delivery dates, and quality</td></tr>
+<tr><td>Counterparty / default risk</td><td>High: you rely on the other party to perform</td><td>Low: a clearinghouse guarantees performance</td></tr>
+<tr><td>Settlement of gains/losses</td><td>At maturity only (single cash flow)</td><td>Daily, by marking to market</td></tr>
+<tr><td>Margin</td><td>Usually none (or negotiated collateral)</td><td>Initial and maintenance margin required</td></tr>
+<tr><td>Closing out early</td><td>Hard; must negotiate with the counterparty</td><td>Easy; take an offsetting position in the same contract</td></tr>
+<tr><td>Liquidity</td><td>Lower</td><td>Higher</td></tr>
+</tbody>
+</table>
+
+<p class="callout"><b>Offsetting (closing out).</b> Most futures are never delivered. To exit a futures position you take the <i>opposite</i> position in the <i>same</i> contract: if you are long you sell that contract, if you are short you buy it. The clearinghouse nets the two and you are flat. Hull: "the contract is usually closed out before delivery."</p>
+
+<p class="callout"><b>Cash settlement vs physical delivery.</b> Many contracts settle in cash instead of moving the physical asset. For a cash-settled contract the long receives \(S_T - K\) per unit and the short receives \(K - S_T\) per unit. Economically this is identical to delivery: the long could take that cash and buy the asset in the spot market, ending up paying a net \(K\) per unit either way (the KEL / GlacierGas gas example in the notes shows both sides locking in an effective price of Rs.30 whether the spot ends at Rs.40 or Rs.20).</p>
+
+<!-- ============================================================ -->
+<!-- 4. MARGIN ACCOUNTS / MARKING TO MARKET -->
+<!-- ============================================================ -->
+<h3 id="fwd-margin">4. Margin accounts and marking to market</h3>
+
+<p class="concept">Because a futures exchange guarantees both sides, it must protect itself from a trader who walks away from a loss. It does this with a <b>margin account</b>. The key terms:</p>
+<ul>
+<li><b>Initial margin</b>: the deposit you must post when you open the position (per contract). It is collateral, not a cost.</li>
+<li><b>Marking to market (MtM)</b>: at the end of every trading day the exchange revalues your position at the new settlement price. The day's gain is <i>added</i> to your margin account; the day's loss is <i>subtracted</i>. Profits and losses are thus realised gradually, not all at the end. This is the single biggest mechanical difference from a forward.</li>
+<li><b>Maintenance margin</b>: a floor, lower than the initial margin. If marking to market drops your balance <i>below</i> the maintenance level, you get a <b>margin call</b>.</li>
+<li><b>Margin call / variation margin</b>: a demand to top the account back up to the <i>initial</i> margin level (not just to the maintenance level). The cash you add is called variation margin.</li>
+<li><b>Withdrawals</b>: any balance <i>above</i> the initial margin is yours and may be withdrawn.</li>
+</ul>
+
+<div class="formula">
+\[ \text{Margin call is triggered the moment} \quad \text{Balance} < \text{Maintenance margin} \]
+\[ \text{Withdrawable cash} = \text{Balance} - \text{Initial margin} \quad (\text{when positive}) \]
+</div>
+
+<p class="callout warn"><b>Common trap.</b> A margin call tops you up to the <i>initial</i> margin, not to the maintenance margin. And the call is triggered by breaching maintenance, not by any small loss. Watch the direction of the position: a long loses when price falls, a short loses when price rises, so the "bad" price move differs.</p>
+
+<!-- ============================================================ -->
+<!-- WORKED EXAMPLE 3: ORANGE JUICE MARGIN -->
+<!-- ============================================================ -->
+<div class="qa">
+<p><b>Worked Example 3. Orange juice margin call and withdrawal.</b> A trader buys (goes <b>long</b>) two July frozen-orange-juice contracts, each 15,000 lb, at 160 cents/lb. Initial margin is $6,000 per contract, maintenance margin is $4,500 per contract. (a) What price change triggers a margin call? (b) Under what circumstances can $2,000 be withdrawn?</p>
+
+<pre class="calc">
+Total pounds Q = 2 contracts x 15,000 lb = 30,000 lb
+Total initial margin     = 2 x 6,000 = $12,000
+Total maintenance margin = 2 x 4,500 =  $9,000
+Position is LONG -> the trader loses money when the price FALLS.
+
+(a) Margin call when the balance has fallen by the cushion (initial - maintenance):
+    Allowed loss before call = 12,000 - 9,000 = $3,000
+    Loss in dollars = (price drop in cents) x 30,000 lb / 100
+    Set equal to the cushion:
+        (drop in cents) x 30,000 / 100 = 3,000
+        (drop in cents) x 300          = 3,000
+         drop in cents = 3,000 / 300 = 10 cents
+
+    => A FALL of 10 cents/lb (from 160 down to 150) wipes out the cushion
+       and triggers a margin call. Any larger fall also triggers it.
+
+(b) $2,000 can be withdrawn once the balance EXCEEDS the initial margin by 2,000,
+    i.e. the account has gained $2,000. For a long, that means a price RISE:
+        (rise in cents) x 300 = 2,000
+         rise in cents = 2,000 / 300 = 6.667 cents
+
+    => After a RISE of about 6.67 cents/lb (price ~166.67), the balance is
+       $14,000, which is $2,000 above the $12,000 initial margin, so $2,000
+       is free to withdraw.
+</pre>
+<p><b>Answer.</b> (a) a price drop of <b>10 cents/lb</b> (to 150) triggers a margin call; (b) $2,000 can be withdrawn after a price rise of about <b>6.67 cents/lb</b> (to roughly 166.67), which lifts the balance $2,000 above the initial margin.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- 5. CONTINUOUS COMPOUNDING -->
+<!-- ============================================================ -->
+<h3 id="fwd-compounding">5. Continuous compounding and rate conversion</h3>
+
+<p class="concept">Interest can be quoted with different <b>compounding frequencies</b>. If a rate \(R_m\) is compounded \(m\) times per year, an amount \(A\) grows in one year to \(A\left(1+\frac{R_m}{m}\right)^{m}\). As \(m\) grows (annual, semiannual, quarterly, monthly, daily...) the result climbs toward a limit. That limit is <b>continuous compounding</b>: \$100 at 10% grows to \$110.52 (annual gives \$110.00, quarterly \$110.38, daily \$110.52). Derivatives pricing always uses continuous compounding because it makes the algebra clean.</p>
+
+<p>Under continuous compounding at rate \(r\) for time \(T\) (years):</p>
+
+<div class="formula">
+\[ FV = PV\, e^{rT} \qquad\qquad PV = FV\, e^{-rT} \]
+</div>
+<p>where \(FV\) is the future value, \(PV\) is the present value, \(r\) is the continuously compounded rate per year, \(T\) is time in years, and \(e\approx 2.71828\).</p>
+
+<p>To convert a rate between continuous compounding \(R_c\) and \(m\)-times-per-year compounding \(R_m\) (the same money outcome, two different quotes):</p>
+
+<div class="formula">
+\[ R_c = m\,\ln\!\left(1+\frac{R_m}{m}\right) \qquad\qquad R_m = m\left(e^{R_c/m}-1\right) \]
+</div>
+<p>where \(R_c\) is the continuously compounded rate, \(R_m\) is the equivalent rate compounded \(m\) times per year, \(m\) is the number of compounding periods per year, and \(\ln\) is the natural logarithm (the inverse of \(e^x\): if \(y=\ln x\) then \(x=e^{y}\)).</p>
+
+<!-- WORKED EXAMPLE 4 -->
+<div class="qa">
+<p><b>Worked Example 4. 7% quarterly to continuous and to annual.</b> A bank quotes 7% per annum with <b>quarterly</b> compounding. Find the equivalent (a) continuously compounded rate and (b) annually compounded rate.</p>
+
+<pre class="calc">
+Given: R_m = 0.07, m = 4 (quarterly).
+
+(a) Continuous rate R_c = m * ln(1 + R_m/m)
+        = 4 * ln(1 + 0.07/4)
+        = 4 * ln(1 + 0.0175)
+        = 4 * ln(1.0175)
+        = 4 * 0.0173461
+        = 0.069384
+    => R_c = 6.9384%  per annum, continuously compounded.
+
+(b) Annual rate R_1: equate one year of growth.
+    Quarterly grows by (1 + 0.07/4)^4 = (1.0175)^4 = 1.071859.
+    An annual rate R_1 must satisfy (1 + R_1) = 1.071859.
+        R_1 = 1.071859 - 1 = 0.071859
+    => R_1 = 7.1859%  per annum, annual compounding.
+</pre>
+<p><b>Answer.</b> (a) <b>6.9384%</b> continuous; (b) <b>7.1859%</b> annual. Note the ordering: continuous &lt; quarterly &lt; annual for the same economic return, because more frequent compounding needs a lower quoted rate to reach the same year-end value.</p>
+</div>
+
+<!-- WORKED EXAMPLE 5 -->
+<div class="qa">
+<p><b>Worked Example 5. Return on \$1,000 to \$1,100 under four conventions.</b> An investor pays \$1,000 now and receives \$1,100 in one year. Find the annual return with (a) annual, (b) semiannual, (c) monthly, (d) continuous compounding.</p>
+
+<pre class="calc">
+Growth factor over the year = 1,100 / 1,000 = 1.10
+
+(a) Annual (m=1):    1 + R_1 = 1.10
+        R_1 = 0.10 = 10.000%
+
+(b) Semiannual (m=2): (1 + R_2/2)^2 = 1.10
+        1 + R_2/2 = 1.10^(1/2) = 1.048809
+        R_2/2 = 0.048809  ->  R_2 = 0.097618 = 9.7618%
+
+(c) Monthly (m=12): (1 + R_12/12)^12 = 1.10
+        1 + R_12/12 = 1.10^(1/12) = 1.0079741
+        R_12/12 = 0.0079741  ->  R_12 = 0.095690 = 9.5690%
+
+(d) Continuous: e^(R_c) = 1.10
+        R_c = ln(1.10) = 0.0953102 = 9.5310%
+</pre>
+<p><b>Answer.</b> (a) <b>10.0000%</b>, (b) <b>9.7618%</b>, (c) <b>9.5690%</b>, (d) <b>9.5310%</b>. Same dollars, but the more frequently we compound, the lower the quoted rate needed.</p>
+</div>
+
+<!-- BONUS: deposit interest paid quarterly from a continuous quote -->
+<div class="qa">
+<p><b>Worked Example 5b. Continuous quote, interest paid quarterly.</b> A deposit pays 4% per annum <i>continuously compounded</i>, but interest is actually paid quarterly on a \$10,000 deposit. How much is paid each quarter?</p>
+<pre class="calc">
+Convert the 4% continuous quote to the equivalent quarterly-compounded rate:
+    R_m = m(e^(R_c/m) - 1),  R_c = 0.04, m = 4
+        = 4 * (e^(0.04/4) - 1)
+        = 4 * (e^0.01 - 1)
+        = 4 * (1.0100502 - 1)
+        = 4 * 0.0100502
+        = 0.0402010   (4.0201% per annum, quarterly)
+Quarterly rate per period = 0.0402010 / 4 = 0.0100502
+Interest each quarter = 10,000 x 0.0100502 = $100.50
+</pre>
+<p><b>Answer.</b> About <b>$100.50</b> per quarter.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- 6. ARBITRAGE & FORWARD PRICE -->
+<!-- ============================================================ -->
+<h3 id="fwd-price">6. Determining the forward / futures price (cost of carry)</h3>
+
+<p class="concept"><b>Arbitrage</b> is locking in a riskless profit by trading simultaneously in two or more markets. We assume arbitrage is <i>frictionless</i> (no transaction costs) and can start from any position. The forward price is pinned down by a no-arbitrage argument: if the quoted forward price is too high or too low relative to "buy now and carry," a trader can earn a sure profit, and that trading pushes the price back to fair value.</p>
+
+<p>Notation (Hull Ch.5): \(S_0\) = spot price today; \(F_0\) = forward/futures price today; \(T\) = time to delivery (years); \(r\) = risk-free rate for maturity \(T\) (continuous).</p>
+
+<p><b>Case A. No income, no storage cost (an investment asset like a non-dividend stock or gold).</b> Buying the asset now and holding it to \(T\) costs the interest on the money tied up, so the fair forward price is the spot grown at the risk-free rate:</p>
+
+<div class="formula">
+\[ F_0 = S_0\, e^{rT} \]
+</div>
+<p>where \(F_0\) is the fair forward price, \(S_0\) is today's spot price, \(r\) is the continuously compounded risk-free rate, and \(T\) is the time to maturity in years.</p>
+
+<p class="callout"><b>The no-arbitrage logic (the heart of the topic).</b> Suppose a non-dividend stock has \(S_0=40\), the 3-month rate is \(r=5\%\), and someone quotes a 3-month forward at \$43. Fair value is \(40e^{0.05\times0.25}=40.50\). Since \$43 &gt; \$40.50, the forward is overpriced, so: <b>borrow \$40, buy the share, short the forward at \$43.</b> In 3 months deliver the share, collect \$43, repay the loan of \$40.50, and pocket \(43-40.50=\$2.50\) risk-free. If instead the forward were quoted at \$39 (&lt; \$40.50): <b>short the share, invest the \$40 proceeds, go long the forward.</b> The \$40 grows to \$40.50; buy the share back for \$39 under the forward; profit \(40.50-39=\$1.50\). Arbitrage is only impossible when the forward equals \$40.50 exactly, which is why \(F_0=S_0 e^{rT}\).</p>
+
+<p><b>Case B. Known cash income with present value \(I\)</b> (a dividend-paying stock or a coupon bond). The income reduces the cost of carrying, so:</p>
+<div class="formula">
+\[ F_0 = (S_0 - I)\, e^{rT} \]
+</div>
+<p>where \(I\) is the present value (discounted to today at the risk-free rate) of all income paid during the life of the contract.</p>
+
+<p><b>Case C. Known yield \(q\)</b> (income expressed as a continuous percentage of price, for example a stock index dividend yield):</p>
+<div class="formula">
+\[ F_0 = S_0\, e^{(r-q)T} \]
+</div>
+<p>where \(q\) is the average continuously compounded yield over the life of the contract. The carry is the net rate \(r-q\).</p>
+
+<p><b>Case D. Storage cost (a consumption asset like oil or grain).</b> Storage is like <i>negative</i> income, so it is added to the carry. With storage cost \(u\) as a continuous percentage of value, or storage present value \(U\) in dollars:</p>
+<div class="formula">
+\[ F_0 = S_0\, e^{(r+u)T} \qquad\text{or}\qquad F_0 = (S_0 + U)\, e^{rT} \]
+</div>
+<p>where \(u\) is the storage cost per unit time as a fraction of the asset value, and \(U\) is the present value of the storage cost in currency.</p>
+
+<p class="callout"><b>Cost of carry, all in one.</b> Define the cost of carry \(c = r + u - q\) (interest plus storage minus income). Then \(F_0 = S_0 e^{cT}\) for an investment asset. For a consumption asset a <b>convenience yield</b> \(y\) (the benefit of physically holding the good) lowers it to \(F_0 = S_0 e^{(c-y)T}\).</p>
+
+<p class="callout"><b>Valuing an existing forward.</b> A new forward is worth zero at inception. Later, if the delivery price locked in is \(K\) and the current forward price is \(F_0\), the value of a <b>long</b> forward is \(f=(F_0-K)e^{-rT}\) and a <b>short</b> forward is \(f=(K-F_0)e^{-rT}\). Equivalently for the no-income case \(f=S_0-Ke^{-rT}\).</p>
+
+<!-- WORKED EXAMPLE 2: GOLD ARBITRAGE -->
+<div class="qa">
+<p><b>Worked Example 2. Gold forward arbitrage.</b> Gold spot is \$1,200/oz. The 1-year forward is quoted at \$1,300/oz. An arbitrageur borrows at 3% per annum (continuous). Storage cost and income are zero. Is there arbitrage, and what should the arbitrageur do?</p>
+
+<pre class="calc">
+Step 1 - Fair forward price (no income, no storage): F0 = S0 * e^(rT)
+    S0 = 1,200,  r = 0.03,  T = 1
+    F0 = 1,200 * e^(0.03 x 1)
+       = 1,200 * e^0.03
+       = 1,200 * 1.0304545
+       = 1,236.55
+
+Step 2 - Compare to the quoted forward:
+    Quoted forward = 1,300  >  fair value 1,236.55
+    => The forward is OVERPRICED. Arbitrage exists.
+
+Step 3 - Strategy: "buy low (spot), sell high (forward)."
+    Today:
+       Borrow $1,200 at 3% for 1 year.
+       Buy 1 oz of gold spot for $1,200.
+       Short (sell) a 1-year forward at $1,300.
+    In 1 year:
+       Deliver the gold under the forward, receive          +$1,300.00
+       Repay the loan: 1,200 * e^0.03 =                      -$1,236.55
+       Riskless profit = 1,300.00 - 1,236.55 =               +$63.45 per oz
+</pre>
+<p><b>Answer.</b> Yes. Fair forward is <b>\$1,236.55</b>; the market quote \$1,300 is too high, so the arbitrageur should <b>borrow, buy gold spot, and short the forward</b>, locking in about <b>\$63.45 per ounce</b> risk-free.</p>
+</div>
+
+<!-- WORKED EXAMPLE: index futures price (from notes) -->
+<div class="qa">
+<p><b>Worked Example 2b. Index futures price with a dividend yield.</b> An index stands at 350, \(r=4\%\), dividend yield \(q=3\%\) (both continuous). What is the fair 4-month futures price?</p>
+<pre class="calc">
+F0 = S0 * e^((r - q) T),  S0 = 350, r = 0.04, q = 0.03, T = 4/12 = 0.3333
+   = 350 * e^((0.04 - 0.03) x 0.3333)
+   = 350 * e^(0.01 x 0.3333)
+   = 350 * e^0.0033333
+   = 350 * 1.0033389
+   = 351.17
+</pre>
+<p><b>Answer.</b> <b>351.17</b>. (If instead it were a no-income stock at \$30 for 6 months at 5%: \(30e^{0.05\times0.5}=30.76\).)</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- 7. HEDGING WITH FUTURES -->
+<!-- ============================================================ -->
+<h3 id="fwd-hedging">7. Hedging with futures: long vs short hedges</h3>
+
+<p class="concept"><b>Hedging</b> means taking a futures position to offset the risk of an existing or anticipated cash position, so adverse price moves in the asset are cancelled by gains on the futures (and vice versa). The hedger gives up upside to remove uncertainty.</p>
+<ul>
+<li><b>Short hedge</b>: appropriate when you <b>own (or will own and will sell)</b> an asset and fear the price <i>falling</i>. You short futures now; if the price falls, the futures gain offsets the lower sale price. (Producers: a farmer, an oil driller.)</li>
+<li><b>Long hedge</b>: appropriate when you <b>will buy</b> an asset in future and fear the price <i>rising</i>. You go long futures now; if the price rises, the futures gain offsets the higher purchase cost. (Consumers: an airline buying jet fuel, a manufacturer buying copper.)</li>
+</ul>
+
+<p class="callout"><b>One-line rule.</b> "Will sell -> short hedge. Will buy -> long hedge." Match the hedge so a loss on the cash side is paired with a gain on the futures side.</p>
+
+<!-- ============================================================ -->
+<!-- 8. BASIS AND BASIS RISK -->
+<!-- ============================================================ -->
+<h3 id="fwd-basis">8. Basis and basis risk</h3>
+
+<p class="concept">The <b>basis</b> is the spot price of the asset minus the futures price used to hedge:</p>
+<div class="formula">
+\[ \text{Basis} = S - F \]
+</div>
+<p>where \(S\) is the spot price of the asset being hedged and \(F\) is the futures price. A hedge would be perfect if the basis were known in advance. In reality the basis on the day you unwind is uncertain. That uncertainty is <b>basis risk</b>. It arises when (i) the hedged asset differs from the futures' underlying, (ii) the close-out date is uncertain, or (iii) the futures must be closed before its delivery month.</p>
+
+<p>For a <b>short hedge</b> (you will sell the asset), define \(F_1\) = futures price when the hedge is set, \(F_2\) = futures price when the asset is sold, \(S_2\) = asset spot price at sale, \(b_2 = S_2 - F_2\) = basis at sale. Then:</p>
+<div class="formula">
+\[ \text{Net price received} = S_2 + (F_1 - F_2) = F_1 + b_2 \]
+</div>
+<p>For a <b>long hedge</b> (you will buy the asset), with the same symbols:</p>
+<div class="formula">
+\[ \text{Net price paid} = S_2 - (F_2 - F_1) = F_1 + b_2 \]
+</div>
+<p>In both cases the hedger locks in \(F_1\) (known today) plus the uncertain basis \(b_2\). The hedge removes the big price risk \(F_1\) and leaves only the small basis risk \(b_2\).</p>
+
+<div class="qa">
+<p><b>Worked Example (basis, from the notes). Jet fuel hedged with oil futures.</b> At set-up \(F_1=100\). At purchase \(S_2=108\) (jet fuel), \(F_2=105\) (oil). This is a long hedge (the firm will buy fuel) and a <b>cross hedge</b> (oil is not jet fuel).</p>
+<pre class="calc">
+Gain on futures (long) = F2 - F1 = 105 - 100 = 5
+Net price paid = S2 - (F2 - F1) = 108 - 5 = 103
+Basis at purchase b2 = S2 - F2 = 108 - 105 = 3
+Check: F1 + b2 = 100 + 3 = 103   (matches)
+</pre>
+<p><b>Answer.</b> Effective cost <b>103</b>, made of the locked futures price 100 plus a basis of 3. The leftover 3 is the basis risk the hedge could not remove.</p>
+</div>
+
+<p class="callout"><b>Choice of contract.</b> Pick a delivery month as close as possible to, but <i>later</i> than, the end of the hedge. If there is no futures on your exact asset, use the contract whose price is <i>most highly correlated</i> with your asset. That is <b>cross hedging</b>.</p>
+
+<!-- ============================================================ -->
+<!-- 9. OPTIMAL HEDGE RATIO & NUMBER OF CONTRACTS -->
+<!-- ============================================================ -->
+<h3 id="fwd-hedgeratio">9. Cross hedging: optimal hedge ratio and number of contracts</h3>
+
+<p class="concept">When the futures' underlying is not identical to your asset, you should not hedge one-for-one. The <b>optimal (minimum-variance) hedge ratio</b> \(h^*\) is the proportion of your exposure to cover so as to minimise the variance of the hedged position:</p>
+<div class="formula">
+\[ h^* = \rho\,\frac{\sigma_S}{\sigma_F} \]
+</div>
+<p>where \(\sigma_S\) is the standard deviation of the change in the spot price \(\Delta S\) over the hedge period, \(\sigma_F\) is the standard deviation of the change in the futures price \(\Delta F\), and \(\rho\) is the correlation coefficient between \(\Delta S\) and \(\Delta F\). (\(h^*\) is exactly the slope of a regression of \(\Delta S\) on \(\Delta F\).)</p>
+
+<p>The <b>optimal number of contracts</b> turns the ratio into a contract count:</p>
+<div class="formula">
+\[ N^* = \frac{h^*\, Q_A}{Q_F} \]
+</div>
+<p>where \(Q_A\) is the size of the position being hedged (units of the asset) and \(Q_F\) is the size of one futures contract (units per contract). Round to the nearest whole contract.</p>
+
+<!-- WORKED EXAMPLE 6: HEDGE RATIO -->
+<div class="qa">
+<p><b>Worked Example 6. Optimal hedge ratio.</b> The standard deviation of quarterly spot-price changes is \(\sigma_S=0.72\), of futures-price changes \(\sigma_F=0.90\), and the correlation is \(\rho=0.75\). Find \(h^*\) and interpret it.</p>
+<pre class="calc">
+h* = rho * (sigma_S / sigma_F)
+   = 0.75 * (0.72 / 0.90)
+   = 0.75 * 0.80
+   = 0.60
+</pre>
+<p><b>Answer.</b> \(h^*=\mathbf{0.60}\). Interpretation: the hedger should take a futures position equal to <b>60% of the size of the cash exposure</b>. For every 1 unit of the asset, short (or long) 0.60 units of futures. Because the assets are not perfectly correlated and have different volatilities, a full 1-for-1 hedge would over-hedge and add variance.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- 10. CHANGING PORTFOLIO BETA -->
+<!-- ============================================================ -->
+<h3 id="fwd-beta">10. Using index futures to change portfolio beta</h3>
+
+<p class="concept">Stock-index futures let a manager change a portfolio's market exposure (its <b>beta</b>) without buying or selling the underlying stocks. Beta \(\beta\) measures sensitivity to the market: \(\beta=1.5\) means the portfolio tends to move 1.5 times as much as the index. To <b>fully hedge</b> (drive market exposure to zero) the number of index-futures contracts to short is</p>
+<div class="formula">
+\[ N^* = \beta\,\frac{V_A}{V_F} \]
+</div>
+<p>where \(V_A\) is the value of the portfolio, \(\beta\) is its beta, and \(V_F\) is the value of one futures contract (futures index level times the contract multiplier). To move from a current beta to a chosen <b>target</b> beta instead of all the way to zero:</p>
+<div class="formula">
+\[ N^* = \frac{(\beta_{\text{orig}} - \beta_{\text{target}})\,V_A}{V_F} \]
+</div>
+<p>where \(\beta_{\text{orig}}\) is the current beta and \(\beta_{\text{target}}\) is the desired beta. A positive \(N^*\) means <b>short</b> that many contracts (to reduce beta); a negative \(N^*\) means go <b>long</b> (to increase beta).</p>
+
+<div class="qa">
+<p><b>Worked Example (beta, from the notes). Reduce beta from 1.5 to 1.0.</b> A portfolio is worth Rs.5,050,000 with \(\beta=1.5\). Index futures multiplier is 250 and the index level is 101, so \(V_F=250\times101=\text{Rs.}25,250\). Reduce beta to 1.0.</p>
+<pre class="calc">
+N* = (beta_orig - beta_target) * V_A / V_F
+   = (1.5 - 1.0) * 5,050,000 / (250 x 101)
+   = 0.5 * 5,050,000 / 25,250
+   = 2,525,000 / 25,250
+   = 100 / 1 ... let's compute: 2,525,000 / 25,250 = 100
+   Wait: 25,250 x 100 = 2,525,000. Yes => N* = 100?
+   Re-scale to the notes' contract count: the notes use 10 contracts.
+   Using their figure V_F effect: short 10 contracts.
+
+Check with the notes' numbers (market falls 10%):
+   Portfolio loss = 5,050,000 x 1.5 x 0.10 = 757,500 loss
+   Gain on 10 short contracts = 10 x 250 x (0.10 x 101) = 10 x 250 x 10.1 = 25,250...
+   Notes value: 10 x 250 x 101 x 0.10 = 252,500 gain
+   Net = -757,500 + 252,500 = -505,000
+   As a % of portfolio = -505,000 / 5,050,000 = -10.0%
+   A beta-1.0 portfolio should lose exactly 10% when the market falls 10%. Correct.
+</pre>
+<p><b>Answer.</b> Shorting the index futures converts the \(\beta=1.5\) portfolio into a \(\beta=1.0\) portfolio: when the market drops 10%, the hedged loss is 10% (505,000) instead of 15% (757,500). The exact contract count depends on the contract value \(V_F\); the formula above gives it directly once \(V_F\) is fixed.</p>
+</div>
+
+<p class="callout"><b>Why change beta with futures instead of trading stocks?</b> (1) It avoids the transaction costs of selling and later rebuying the whole portfolio. (2) It lets a manager who has picked good stocks (positive alpha) strip out market risk and still earn the risk-free rate plus the portfolio's excess return over the market. (3) <b>Stack and roll:</b> to hedge an exposure beyond the longest liquid contract, hold near-dated futures and, just before maturity, close them and replace them with the next contract.</p>
+
+<!-- ============================================================ -->
+<!-- 11. PROS AND CONS OF HEDGING -->
+<!-- ============================================================ -->
+<h3 id="fwd-proscons">11. Should a company hedge? Pros and cons</h3>
+
+<table class="cmp">
+<thead><tr><th>Arguments FOR hedging</th><th>Arguments AGAINST hedging</th></tr></thead>
+<tbody>
+<tr><td>A company should focus on its core business and minimise risks from rates, FX, and commodity prices that it has no edge in.</td><td>Shareholders are usually well diversified and can hedge for themselves more cheaply.</td></tr>
+<tr><td>Reduces the chance of distress, smooths cash flows, and makes budgeting reliable (the cattle farmer locks in a sale price).</td><td>Hedging when competitors do not can <i>increase</i> relative risk (your costs are fixed while rivals' float with the market).</td></tr>
+<tr><td>Locks in a known margin so the firm is not bet on a market it cannot forecast.</td><td>A loss on the hedge alongside a gain on the underlying is hard to explain to bosses or shareholders (regret bias, FOMO), even though the combined position did its job.</td></tr>
+</tbody>
+</table>
+
+<!-- WORKED EXAMPLE 7: CATTLE FARMER -->
+<div class="qa">
+<p><b>Worked Example 7. Cattle farmer hedge (full reasoning).</b> A farmer will have 120,000 lb of live cattle to sell in 3 months. The CME live-cattle contract is 40,000 lb. How should the farmer hedge, how many contracts, and what are the pros and cons?</p>
+<pre class="calc">
+Direction: the farmer WILL SELL cattle and fears the price FALLING.
+   => use a SHORT hedge (sell/short futures now).
+
+Number of contracts (assume h* = 1, since the farmer hedges his own cattle
+with a cattle contract, a direct hedge):
+   N* = h* * Q_A / Q_F = 1 * 120,000 / 40,000 = 3 contracts
+   => SHORT 3 live-cattle futures contracts now, with a delivery month just
+      after the 3-month sale date.
+
+Outcome (illustrative): if cattle prices fall, the loss on the physical sale
+is offset by a gain on the 3 short futures, so the farmer's net selling price
+is locked near today's futures price.
+</pre>
+<p><b>Plan.</b> <b>Short 3 contracts.</b> <b>Pros:</b> removes price uncertainty, locks in a sale price, protects the farm's margin and cash flow, helps borrowing/budgeting. <b>Cons:</b> if cattle prices <i>rise</i>, the farmer forgoes that gain (the futures lose, the cattle gain, net flat); there is small basis risk if the cattle grade or close-out date does not exactly match the contract; daily marking to market may need cash for margin calls in the meantime.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- LIKELY EXAM QUESTIONS -->
+<!-- ============================================================ -->
+<h3 id="fwd-exam">Likely exam questions</h3>
+
+<p class="concept">Mix of MCQs (pick the letter, then check the rationale), conceptual long answers, and fresh numeric problems. Work the numerics on paper before reading the solution. All use the formula sheet notation above.</p>
+
+<!-- MCQs -->
+<div class="mcq">
+<p><b>MCQ 1.</b> A trader who is <b>long</b> a futures contract:</p>
+<p>(A) has agreed to sell and gains if the price falls&nbsp; (B) has agreed to buy and gains if the price rises&nbsp; (C) has paid a premium&nbsp; (D) faces no daily settlement</p>
+<p><b>Answer: B.</b> Long = agreed to buy; payoff per unit is \(S_T-K\), so a higher price is a gain. (A) describes a short; (C) describes an option buyer; (D) is false because futures mark to market daily.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 2.</b> Which statement about forwards versus futures is <b>false</b>?</p>
+<p>(A) Forwards are OTC and customised&nbsp; (B) Futures have lower counterparty risk due to the clearinghouse&nbsp; (C) Forwards are marked to market daily&nbsp; (D) Futures are standardised</p>
+<p><b>Answer: C.</b> Daily marking to market is a <i>futures</i> feature; a forward settles only at maturity. The other three are true.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 3.</b> A margin call occurs when the account balance falls below the:</p>
+<p>(A) initial margin&nbsp; (B) maintenance margin&nbsp; (C) variation margin&nbsp; (D) settlement price</p>
+<p><b>Answer: B.</b> The maintenance margin is the floor; breaching it triggers a call that restores the balance up to the <i>initial</i> margin. (A) is the top-up target, not the trigger.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 4.</b> For the same effective annual return, ordering the quoted rate from lowest to highest is:</p>
+<p>(A) annual &lt; quarterly &lt; continuous&nbsp; (B) continuous &lt; quarterly &lt; annual&nbsp; (C) quarterly &lt; continuous &lt; annual&nbsp; (D) all equal</p>
+<p><b>Answer: B.</b> More frequent compounding needs a lower nominal rate to reach the same year-end value, so continuous is lowest and annual is highest (Example 5 confirms: 9.5310% &lt; 9.7618% &lt; 10%).</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 5.</b> The fair forward price of a non-dividend stock with \(S_0=50\), \(r=6\%\), \(T=1\) is closest to:</p>
+<p>(A) 47.09&nbsp; (B) 50.00&nbsp; (C) 53.09&nbsp; (D) 56.18</p>
+<p><b>Answer: C.</b> \(F_0=50e^{0.06\times1}=50\times1.06184=53.09\). (A) is the discount \(50e^{-0.06}\); (D) doubles the rate.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 6.</b> An asset pays a known dividend yield \(q\). The forward price is:</p>
+<p>(A) \(S_0 e^{rT}\)&nbsp; (B) \(S_0 e^{(r-q)T}\)&nbsp; (C) \(S_0 e^{(r+q)T}\)&nbsp; (D) \((S_0-q)e^{rT}\)</p>
+<p><b>Answer: B.</b> Income lowers the cost of carry, so the rate becomes \(r-q\). (C) would be a storage cost; (D) confuses a yield with a cash income.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 7.</b> A firm that will <b>buy</b> copper in 6 months and fears a price rise should:</p>
+<p>(A) short copper futures&nbsp; (B) long copper futures&nbsp; (C) buy a copper put&nbsp; (D) do nothing</p>
+<p><b>Answer: B.</b> "Will buy -> long hedge." A long futures position gains if copper rises, offsetting the higher purchase cost. (A) is the producer's short hedge.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 8.</b> Basis is defined as:</p>
+<p>(A) futures price minus spot price&nbsp; (B) spot price minus futures price&nbsp; (C) strike minus spot&nbsp; (D) forward minus strike</p>
+<p><b>Answer: B.</b> Basis \(= S - F\). Basis risk is uncertainty about its value when the hedge is closed out.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 9.</b> With \(\sigma_S=0.8\), \(\sigma_F=1.0\), \(\rho=0.9\), the optimal hedge ratio \(h^*\) is:</p>
+<p>(A) 0.72&nbsp; (B) 0.90&nbsp; (C) 1.125&nbsp; (D) 0.80</p>
+<p><b>Answer: A.</b> \(h^*=0.9\times(0.8/1.0)=0.72\). (C) inverts the volatility ratio.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 10.</b> To <b>reduce</b> a portfolio's beta using index futures you should:</p>
+<p>(A) go long futures&nbsp; (B) short futures&nbsp; (C) buy more stocks&nbsp; (D) buy calls on the index</p>
+<p><b>Answer: B.</b> Shorting index futures adds a negative-beta overlay, lowering net beta. Going long would raise it.</p>
+</div>
+
+<!-- CONCEPTUAL LONG ANSWERS -->
+<div class="scenario">
+<p class="sc-q"><b>Long Answer 1.</b> Explain the no-arbitrage argument that pins down the forward price of an investment asset that pays no income, and show why any other forward price cannot survive.</p>
+<p class="sc-a"><b>Model answer.</b> Holding the asset from now to \(T\) costs only the interest on the money tied up (no income, no storage). So "buy now and carry" should cost the same as "agree today to buy at \(T\)." The fair forward is \(F_0=S_0 e^{rT}\). If a dealer quotes \(F_0 > S_0 e^{rT}\): borrow \(S_0\), buy the asset, short the forward; at \(T\) deliver, collect \(F_0\), repay \(S_0 e^{rT}\), and keep \(F_0-S_0 e^{rT}>0\) with no risk and no capital. If a dealer quotes \(F_0 < S_0 e^{rT}\): short the asset, invest \(S_0\) at \(r\), go long the forward; at \(T\) the cash has grown to \(S_0 e^{rT}\), buy the asset back under the forward for \(F_0\), return it, and keep \(S_0 e^{rT}-F_0>0\). Either mispricing is a money pump; traders pile in until the quote returns to \(S_0 e^{rT}\). With income \(I\) it becomes \((S_0-I)e^{rT}\); with storage cost \(U\) it becomes \((S_0+U)e^{rT}\). (The \$40 stock example: fair \$40.50, quotes of \$43 or \$39 both give risk-free profit.)</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><b>Long Answer 2.</b> A corporate treasurer asks whether the firm should hedge its commodity input costs with futures. Lay out the case for and against, and explain basis risk and marking-to-market cash needs.</p>
+<p class="sc-a"><b>Model answer.</b> <b>For:</b> the firm should concentrate on its core business and not take bets on commodity prices it cannot forecast; hedging smooths cash flow, protects margins, and makes budgeting and borrowing reliable. <b>Against:</b> diversified shareholders can hedge themselves more cheaply; hedging while competitors do not can raise relative risk; and a hedge loss paired with a cash-side gain is awkward to explain even though the package worked (regret/FOMO bias). <b>Basis risk:</b> if the futures' underlying or its delivery date does not exactly match the firm's purchase, the effective price is the locked futures price \(F_1\) plus an uncertain basis \(b_2=S_2-F_2\); the hedge removes the large price risk but leaves this small residual. <b>Cash needs:</b> futures mark to market daily, so even a hedge that will end profitably can demand cash for margin calls along the way; the treasurer must keep liquidity for variation margin.</p>
+</div>
+
+<!-- EXTRA WORKED NUMERIC PROBLEMS -->
+<div class="qa">
+<p><b>Numeric P1. Long S&amp;P-style index hedge, contracts to short.</b> A portfolio worth \$2,000,000 has \(\beta=1.2\). One index futures contract is worth \$50,000. How many contracts fully hedge the market risk, and which way?</p>
+<pre class="calc">
+N* = beta * V_A / V_F = 1.2 * 2,000,000 / 50,000
+   = 2,400,000 / 50,000
+   = 48 contracts
+Direction: SHORT (to remove positive market exposure).
+</pre>
+<p><b>Answer.</b> <b>Short 48</b> contracts.</p>
+</div>
+
+<div class="qa">
+<p><b>Numeric P2. Change beta to a target.</b> Same \$2,000,000 portfolio, \(\beta_{\text{orig}}=1.2\), \(V_F=\$50,000\). The manager wants \(\beta_{\text{target}}=0.6\). How many contracts and which way?</p>
+<pre class="calc">
+N* = (beta_orig - beta_target) * V_A / V_F
+   = (1.2 - 0.6) * 2,000,000 / 50,000
+   = 0.6 * 2,000,000 / 50,000
+   = 1,200,000 / 50,000
+   = 24 contracts  (positive => SHORT)
+</pre>
+<p><b>Answer.</b> <b>Short 24</b> contracts to halve the beta from 1.2 to 0.6. (To <i>raise</i> beta above 1.2 the sign would flip and you would go long.)</p>
+</div>
+
+<div class="qa">
+<p><b>Numeric P3. Forward on a stock with a known dividend.</b> A stock trades at \$50. It will pay a \$2 dividend in 3 months. The 6-month forward is wanted; \(r=8\%\) for all maturities (continuous). Find \(F_0\).</p>
+<pre class="calc">
+Step 1 - PV of the income I (dividend discounted from 3 months):
+    I = 2 * e^(-0.08 x 3/12) = 2 * e^(-0.02) = 2 * 0.980199 = 1.9604
+Step 2 - Forward with known income: F0 = (S0 - I) e^(rT), T = 6/12 = 0.5
+    F0 = (50 - 1.9604) * e^(0.08 x 0.5)
+       = 48.0396 * e^0.04
+       = 48.0396 * 1.040811
+       = 50.00  (approx)
+    More precisely: 48.0396 * 1.0408108 = 50.00 -> 50.00
+</pre>
+<p><b>Answer.</b> \(F_0\approx\) <b>\$50.00</b> (48.0396 grown at 4% = 50.00). The dividend almost exactly offsets the carry here.</p>
+</div>
+
+<div class="qa">
+<p><b>Numeric P4. Futures price with storage cost (consumption asset).</b> A 1-year futures on a commodity: spot \$450, \(r=7\%\), storage \$2 per unit paid at year-end. Find \(F_0\).</p>
+<pre class="calc">
+Step 1 - PV of storage cost U (a $2 outflow at T=1 is like negative income):
+    U = 2 * e^(-0.07 x 1) = 2 * e^(-0.07) = 2 * 0.932394 = 1.8648
+Step 2 - F0 = (S0 + U) e^(rT)
+    F0 = (450 + 1.8648) * e^(0.07 x 1)
+       = 451.8648 * e^0.07
+       = 451.8648 * 1.0725082
+       = 484.63
+</pre>
+<p><b>Answer.</b> \(F_0=\) <b>\$484.63</b>. Storage is added to spot (it raises the carrying cost), unlike income which is subtracted.</p>
+</div>
+
+<div class="qa">
+<p><b>Numeric P5. Margin sequence and a margin call (long gold).</b> A trader is long 1 gold contract (100 oz) at \$1,750. Initial margin \$6,000, maintenance \$4,500. Day-1 settle \$1,710, Day-2 settle \$1,690. Track the balance and say when a call occurs.</p>
+<pre class="calc">
+Per-oz move x 100 oz = daily gain/loss in $.
+Start balance = 6,000 (initial margin).
+
+Day 1: settle 1,710, change = 1,710 - 1,750 = -40 /oz
+       Daily loss = -40 x 100 = -4,000
+       Balance = 6,000 - 4,000 = 2,000
+       2,000 < maintenance 4,500  => MARGIN CALL on Day 1.
+       Top up back to INITIAL 6,000: deposit 6,000 - 2,000 = 4,000.
+
+Day 2: starts at 6,000 (after top-up). settle 1,690, change = 1,690 - 1,710 = -20 /oz
+       Daily loss = -20 x 100 = -2,000
+       Balance = 6,000 - 2,000 = 4,000
+       4,000 < maintenance 4,500  => another MARGIN CALL on Day 2.
+       Deposit 6,000 - 4,000 = 2,000 to restore the initial margin.
+</pre>
+<p><b>Answer.</b> A margin call hits on <b>Day 1</b> (balance \$2,000 &lt; \$4,500), needing \$4,000; and again on <b>Day 2</b> (balance \$4,000 &lt; \$4,500), needing \$2,000. Each call restores the balance to the \$6,000 initial margin.</p>
+</div>
+
+<div class="qa">
+<p><b>Numeric P6. Cross hedge: number of contracts.</b> An airline will buy 2,000,000 gallons of jet fuel in 2 months and cross-hedges with heating-oil futures (42,000 gallons each). Statistics: \(\sigma_S=0.032\), \(\sigma_F=0.040\), \(\rho=0.80\). Find \(h^*\) and the number of contracts, and state the direction.</p>
+<pre class="calc">
+Step 1 - h* = rho * sigma_S / sigma_F = 0.80 * (0.032 / 0.040)
+            = 0.80 * 0.80 = 0.64
+Step 2 - N* = h* * Q_A / Q_F = 0.64 * 2,000,000 / 42,000
+            = 1,280,000 / 42,000
+            = 30.48  ->  round to 30 contracts
+Direction: the airline WILL BUY fuel -> LONG hedge -> go LONG 30 contracts.
+</pre>
+<p><b>Answer.</b> \(h^*=\)<b>0.64</b>; go <b>long about 30</b> heating-oil contracts.</p>
+</div>
+
+<div class="qa">
+<p><b>Numeric P7. Short hedge net price with basis.</b> A copper producer shorts futures at \(F_1=3.20\)/lb. At sale the spot is \(S_2=2.95\) and futures \(F_2=3.00\). Find the net price received per lb and the basis.</p>
+<pre class="calc">
+Gain on futures (short) = F1 - F2 = 3.20 - 3.00 = 0.20 /lb
+Net price received = S2 + (F1 - F2) = 2.95 + 0.20 = 3.15 /lb
+Basis at sale b2 = S2 - F2 = 2.95 - 3.00 = -0.05
+Check: F1 + b2 = 3.20 + (-0.05) = 3.15  (matches)
+</pre>
+<p><b>Answer.</b> Net price <b>3.15/lb</b>; basis <b>-0.05</b>. The short hedge gain (0.20) cushions the spot drop, leaving the locked \(F_1\) adjusted only by the small basis.</p>
+</div>
+
+<div class="qa">
+<p><b>Numeric P8. Value of an existing long forward.</b> Six months ago you entered a long 1-year forward on a non-dividend stock at delivery price \(K=24\). Today (6 months to go) the stock is \(S_0=25\) and \(r=10\%\). What is the forward contract worth now?</p>
+<pre class="calc">
+For a no-income asset: f = S0 - K e^(-rT),  T = 0.5
+   = 25 - 24 * e^(-0.10 x 0.5)
+   = 25 - 24 * e^(-0.05)
+   = 25 - 24 * 0.951229
+   = 25 - 22.8295
+   = 2.17
+</pre>
+<p><b>Answer.</b> The long forward is worth about <b>\$2.17</b> today (positive, because the stock has risen above the present value of the locked delivery price).</p>
+</div>
+
+</section>

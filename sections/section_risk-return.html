@@ -1,0 +1,640 @@
+<section><h2 id="risk-return">Portfolio Risk and Return <span class="badge in">WEEK 1</span></h2>
+
+<p class="concept"><b>How to read this section.</b> We build everything from zero: what "return" and "risk" even mean for one asset, how to measure risk with variance and standard deviation, how two assets move together (covariance and correlation), and then the heart of the topic: the return and risk of a portfolio. The single most important idea is that <b>portfolio risk is not the weighted average of the individual risks</b>, because the assets do not move in lockstep. The deck proves this with real numbers (a portfolio standard deviation of 6.59%, far below the 8.19% you would wrongly get by averaging). We then cover diversification, systematic vs unsystematic risk, beta, CAPM, the efficient frontier, the Sharpe ratio, and short selling. Every formula is shown with a fully worked number. In a 3-hour numeric paper the marks live in the arithmetic, so copy the step layout in the <code>calc</code> boxes exactly: write the formula, substitute, then evaluate.</p>
+
+<!-- ============================================================ -->
+<!-- 1. EXPECTED RETURN OF A SINGLE ASSET -->
+<!-- ============================================================ -->
+
+<div class="concept">
+<h3 id="rr-exp">1. Expected return of a single asset</h3>
+<p>The <b>return</b> on an asset over a period is the percentage gain you earn on it (price change plus any income, divided by the price you paid). When the future is uncertain, we do not know which return will occur, so we describe it with a <b>probability distribution</b>: a list of possible returns, each with a probability. The <b>expected return</b> is the probability-weighted average of those possible returns. It is your "best guess" of the return, the centre of the distribution.</p>
+<ul>
+<li><b>Probability-weighted (forward looking).</b> Used when you are given scenarios (boom, normal, recession) and their probabilities.</li>
+<li><b>Historical average (backward looking).</b> Used when you are given a series of past returns and you simply average them. The deck does both: it uses a scenario table for Stock A and a 12-month historical average for the portfolio.</li>
+</ul>
+</div>
+
+<p>The probability-weighted expected return is:</p>
+
+<div class="formula">
+\[ E(R) \;=\; \sum_{i=1}^{n} P_i\,R_i \]
+</div>
+
+<p>where \(E(R)\) (the deck writes it simply as \(R\)) is the expected return on the asset, \(R_i\) is the return in the \(i\)-th possible outcome, \(P_i\) is the probability that outcome \(i\) occurs, and \(n\) is the number of possible outcomes. The probabilities must sum to 1.</p>
+
+<p>The historical-average version, when you have \(T\) past observed returns \(R_1,\dots,R_T\) and treat each as equally likely, is just the arithmetic mean:</p>
+
+<div class="formula">
+\[ \bar{R} \;=\; \frac{1}{T}\sum_{t=1}^{T} R_t \]
+</div>
+
+<div class="callout"><strong>Key term.</strong> <b>Expected return</b> \(E(R)\) is the mean of the return distribution, the probability-weighted (or, for historical data, the equally weighted) average of all possible returns. It is a forecast, not a guarantee.</div>
+
+<!-- WORKED EXAMPLE: STOCK A EXPECTED RETURN (deck slide 4) -->
+<div class="scenario">
+<div class="sc-q"><strong>Problem.</strong> (Deck Stock A.) Stock A has five possible returns over the next period with the probabilities below. Find its expected return.
+<table class="cmp">
+<thead><tr><th>Return \(R_i\)</th><th>Probability \(P_i\)</th></tr></thead>
+<tbody>
+<tr><td>&minus;0.15</td><td>0.10</td></tr>
+<tr><td>&minus;0.03</td><td>0.20</td></tr>
+<tr><td>0.09</td><td>0.40</td></tr>
+<tr><td>0.21</td><td>0.20</td></tr>
+<tr><td>0.33</td><td>0.10</td></tr>
+</tbody>
+</table>
+</div>
+<div class="sc-a"><strong>Worked solution.</strong> Multiply each return by its probability and add the column.
+<div class="calc"><pre>
+E(R) = sum of P_i * R_i
+
+  (0.10)(-0.15) = -0.015
+  (0.20)(-0.03) = -0.006
+  (0.40)( 0.09) =  0.036
+  (0.20)( 0.21) =  0.042
+  (0.10)( 0.33) =  0.033
+  --------------------------
+  sum            =  0.090
+
+E(R) = 0.090 = 9.0%
+</pre></div>
+The expected return for Stock A is <b>0.09, or 9%</b>. Notice the most likely single outcome (9%, probability 0.40) happens to equal the mean here, but in general the mean need not be any one of the listed outcomes.</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 2. RISK: VARIANCE AND STANDARD DEVIATION -->
+<!-- ============================================================ -->
+
+<div class="concept">
+<h3 id="rr-risk">2. Risk: variance and standard deviation</h3>
+<p>Two assets can have the same expected return yet feel very different to hold: one barely moves, the other swings wildly. <b>Risk</b> captures that variability, that is, how far the actual return tends to land from the expected return. We measure it with <b>variance</b> and its square root, the <b>standard deviation</b>.</p>
+<ul>
+<li><b>Variance</b> \(\sigma^2\) is the probability-weighted average of the <i>squared</i> deviations from the mean. Squaring does two jobs: it removes the sign (so gains and losses both count as risk) and it punishes large deviations more than small ones.</li>
+<li><b>Standard deviation</b> \(\sigma\) is the square root of the variance. We prefer it for reporting because it is back in the same units as the return (percent), so it is directly comparable to the expected return.</li>
+</ul>
+</div>
+
+<p>For a probability distribution:</p>
+
+<div class="formula">
+\[ \sigma^2 \;=\; \sum_{i=1}^{n} P_i\,\bigl(R_i - E(R)\bigr)^2 \qquad\qquad \sigma \;=\; \sqrt{\sigma^2} \]
+</div>
+
+<p>where \(\sigma^2\) is the variance, \(\sigma\) is the standard deviation, \(R_i\) and \(P_i\) are the outcome return and its probability, and \(E(R)\) is the expected return from Section 1. The deck states this exactly: "Standard Deviation is the square root of variance" and is "a statistical measure of the variability of a distribution around its mean."</p>
+
+<p>For a historical series of \(T\) returns, the (sample) variance and standard deviation are:</p>
+
+<div class="formula">
+\[ s^2 \;=\; \frac{1}{T-1}\sum_{t=1}^{T}\bigl(R_t - \bar{R}\bigr)^2 \qquad\qquad s \;=\; \sqrt{s^2} \]
+</div>
+
+<div class="callout"><strong>Key term.</strong> <b>Standard deviation</b> (\(\sigma\) or \(s\)) is the most common single-number measure of total risk: the typical distance of a return from its mean. Higher \(\sigma\) means a wider, riskier distribution.</div>
+
+<div class="callout warn"><strong>Exam trap.</strong> Variance is in <i>squared</i> units (for example 0.01728 as a decimal, which is "1.728 percent-squared"), so never report variance as if it were a percentage risk. Take the square root first to get the standard deviation (here \(\sqrt{0.01728}=0.1314=13.14\%\)). Also: the probability-weighted variance divides by nothing extra (the \(P_i\) already sum to 1), but the <i>historical sample</i> variance divides by \(T-1\), not \(T\). Read the question to see which one is being asked.</div>
+
+<!-- WORKED EXAMPLE: STOCK A STANDARD DEVIATION (deck slide 6) -->
+<div class="scenario">
+<div class="sc-q"><strong>Problem.</strong> (Deck Stock A, continued.) Using the same distribution and \(E(R)=0.09\), find the variance and standard deviation of Stock A.</div>
+<div class="sc-a"><strong>Worked solution.</strong> For each outcome compute \((R_i - 0.09)^2\), multiply by \(P_i\), and sum.
+<div class="calc"><pre>
+Deviation d_i = R_i - E(R) = R_i - 0.09     Term = P_i * d_i^2
+
+R_i=-0.15:  d=-0.24,  d^2=0.0576,  *0.10 = 0.00576
+R_i=-0.03:  d=-0.12,  d^2=0.0144,  *0.20 = 0.00288
+R_i= 0.09:  d= 0.00,  d^2=0.0000,  *0.40 = 0.00000
+R_i= 0.21:  d= 0.12,  d^2=0.0144,  *0.20 = 0.00288
+R_i= 0.33:  d= 0.24,  d^2=0.0576,  *0.10 = 0.00576
+            ----------------------------------------
+Variance sigma^2 = sum            = 0.01728
+
+Std dev sigma = sqrt(0.01728) = 0.1314 = 13.14%
+</pre></div>
+The variance is <b>0.01728</b> and the standard deviation is <b>0.1314 (13.14%)</b>, matching the deck. So Stock A offers a 9% expected return with a 13.14% standard deviation: a fairly wide spread.</div>
+</div>
+
+<div class="qa">
+<p class="q">Q. Why do we square the deviations instead of just averaging \((R_i - E(R))\)?</p>
+<div class="a">A. Because the plain deviations always sum to zero (the positives and negatives cancel exactly around the mean), so their average is always 0 and tells us nothing. Squaring makes every deviation positive so they add up, and it weights big misses more heavily, which matches our intuition that large swings are "more risky."</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 3. COVARIANCE AND CORRELATION -->
+<!-- ============================================================ -->
+
+<div class="concept">
+<h3 id="rr-cov">3. Covariance and correlation between two assets</h3>
+<p>To understand portfolios we need to know not just how risky each asset is on its own, but <b>how the two assets move together</b>. The deck says it directly: "Portfolio risk depends not only on how risky each stock is, but also on how they move together. This co-movement is measured by covariance."</p>
+<ul>
+<li><b>Covariance</b> \(\sigma_{AB}\) (also written \(\text{Cov}(A,B)\)) measures the direction of co-movement. If A tends to be above its mean exactly when B is above its mean, the products of their deviations are positive on average, so covariance is positive. If one tends to be up when the other is down, covariance is negative.</li>
+<li><b>Correlation</b> \(\rho_{AB}\) is the covariance rescaled to lie between &minus;1 and +1, so its size is interpretable. It strips out the units, telling you the <i>strength</i> of the linear co-movement on a fixed scale.</li>
+</ul>
+</div>
+
+<p>Covariance from a probability distribution, and the historical (sample) version, are:</p>
+
+<div class="formula">
+\[ \sigma_{AB} \;=\; \sum_{i=1}^{n} P_i\,\bigl(R_{A,i}-E(R_A)\bigr)\bigl(R_{B,i}-E(R_B)\bigr) \qquad\qquad s_{AB}=\frac{1}{T-1}\sum_{t=1}^{T}\bigl(R_{A,t}-\bar{R}_A\bigr)\bigl(R_{B,t}-\bar{R}_B\bigr) \]
+</div>
+
+<p>Correlation is the covariance divided by the product of the two standard deviations:</p>
+
+<div class="formula">
+\[ \rho_{AB} \;=\; \frac{\sigma_{AB}}{\sigma_A\,\sigma_B} \qquad\Longleftrightarrow\qquad \sigma_{AB} \;=\; \rho_{AB}\,\sigma_A\,\sigma_B \]
+</div>
+
+<p>where \(\sigma_{AB}\) is the covariance of A and B, \(R_{A,i}\) and \(R_{B,i}\) are their returns in outcome \(i\), \(E(R_A)\) and \(E(R_B)\) are their expected returns, \(\sigma_A\) and \(\sigma_B\) are their standard deviations, and \(\rho_{AB}\) is their correlation. The right-hand form (covariance equals correlation times the two standard deviations) is the one you use most in portfolio problems.</p>
+
+<table class="cmp">
+<thead><tr><th>Sign of \(\rho_{AB}\) (and \(\sigma_{AB}\))</th><th>What it means</th><th>Effect in a portfolio</th></tr></thead>
+<tbody>
+<tr><td>\(\rho = +1\) (perfect positive)</td><td>Assets move together, in exact lockstep</td><td>No diversification benefit at all: portfolio risk is the weighted average of the two standard deviations</td></tr>
+<tr><td>\(0 < \rho < +1\)</td><td>Tend to move the same way, but not perfectly</td><td>Some diversification: portfolio risk is below the weighted average</td></tr>
+<tr><td>\(\rho = 0\) (uncorrelated)</td><td>No linear relationship; one gives no information about the other</td><td>Strong diversification benefit</td></tr>
+<tr><td>\(-1 < \rho < 0\)</td><td>Tend to move in opposite directions</td><td>Even stronger diversification: risk falls a lot</td></tr>
+<tr><td>\(\rho = -1\) (perfect negative)</td><td>Move in exactly opposite directions</td><td>Risk can be driven all the way to zero with the right weights</td></tr>
+</tbody>
+</table>
+
+<div class="callout"><strong>Key term.</strong> <b>Correlation</b> \(\rho_{AB}\in[-1,+1]\). The <i>sign</i> tells you the direction of co-movement (together vs opposite); the <i>magnitude</i> tells you how tightly they track. Covariance has the same sign as correlation but is in awkward units, so we report correlation when we want to judge strength.</div>
+
+<div class="callout warn"><strong>Exam trap.</strong> Correlation and covariance always have the <b>same sign</b>, because \(\sigma_A\) and \(\sigma_B\) are always positive. A large covariance does not necessarily mean a strong relationship (the units could just be large); only correlation, bounded in \([-1,1]\), tells you the strength. And a correlation of 0 means no <i>linear</i> relationship, not "no relationship at all."</div>
+
+<!-- ============================================================ -->
+<!-- 4. TWO-ASSET PORTFOLIO RETURN -->
+<!-- ============================================================ -->
+
+<div class="concept">
+<h3 id="rr-port-ret">4. Two-asset portfolio: expected return</h3>
+<p>A <b>portfolio</b> is a collection of assets held together (the deck: "a collection of financial assets such as stocks, bonds, and other securities held by an investor"). Each asset gets a <b>weight</b> \(w\), the fraction of your money in it; the weights sum to 1. The good news for returns: the portfolio's expected return is simply the <b>weighted average</b> of the individual expected returns, with no correlation term needed.</p>
+</div>
+
+<div class="formula">
+\[ E(R_P) \;=\; w_A\,E(R_A) + w_B\,E(R_B), \qquad w_A + w_B = 1 \]
+</div>
+
+<p>where \(E(R_P)\) is the portfolio expected return, \(w_A,w_B\) are the weights (money fractions) in A and B, and \(E(R_A),E(R_B)\) are the individual expected returns.</p>
+
+<!-- WORKED EXAMPLE: PORTFOLIO RETURN (deck slide 9) -->
+<div class="scenario">
+<div class="sc-q"><strong>Problem.</strong> (Deck two-stock portfolio.) You put 40% of your money in Stock A and 60% in Stock B. Their 12-month average returns are \(E(R_A)=12.08\%\) and \(E(R_B)=10.75\%\). Find the portfolio expected return.</div>
+<div class="sc-a"><strong>Worked solution.</strong>
+<div class="calc"><pre>
+E(R_P) = w_A * E(R_A) + w_B * E(R_B)
+       = (0.40)(12.08%) + (0.60)(10.75%)
+       = 4.832%        + 6.450%
+       = 11.282%  ~= 11.28%
+</pre></div>
+The portfolio expected return is <b>11.28%</b>, matching the deck. Note it lands between the two individual returns (10.75% and 12.08%): a weighted average always sits between the smallest and largest input.</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 5. TWO-ASSET PORTFOLIO RISK -->
+<!-- ============================================================ -->
+
+<div class="concept">
+<h3 id="rr-port-risk">5. Two-asset portfolio: variance and standard deviation</h3>
+<p>Here is the punchline of the whole topic. Unlike return, <b>portfolio risk is NOT the weighted average of the two standard deviations</b>. The deck shows the naive weighted average (8.19%) and stamps it "This is Wrong!" The correct value is 6.59%. The reason is the third term in the variance formula, the <b>covariance term</b>, which captures how the assets partly cancel each other's swings.</p>
+<p>The intuition comes from algebra the deck reminds you of: \((a+b)^2 = a^2 + 2ab + b^2\). Writing the portfolio return as \(w_A R_A + w_B R_B\) and taking its variance produces exactly three pieces, an \(a^2\) piece, a \(b^2\) piece, and a cross piece \(2ab\):</p>
+</div>
+
+<div class="formula">
+\[ \sigma_P^2 \;=\; w_A^2\,\sigma_A^2 \;+\; w_B^2\,\sigma_B^2 \;+\; 2\,w_A\,w_B\,\sigma_{AB} \]
+</div>
+
+<p>and since \(\sigma_{AB}=\rho_{AB}\,\sigma_A\,\sigma_B\), the same formula written with correlation is:</p>
+
+<div class="formula">
+\[ \sigma_P^2 \;=\; w_A^2\,\sigma_A^2 + w_B^2\,\sigma_B^2 + 2\,w_A\,w_B\,\rho_{AB}\,\sigma_A\,\sigma_B \qquad\Longrightarrow\qquad \sigma_P \;=\; \sqrt{\sigma_P^2} \]
+</div>
+
+<p>where \(\sigma_P^2\) is the portfolio variance, \(\sigma_P\) its standard deviation, \(w_A,w_B\) the weights, \(\sigma_A,\sigma_B\) the individual standard deviations, \(\sigma_{AB}\) the covariance, and \(\rho_{AB}\) the correlation. The first two terms are the "own-risk" terms; the last is the "co-movement" term that makes diversification work.</p>
+
+<div class="callout warn"><strong>Exam trap.</strong> Do <b>not</b> compute portfolio risk as \(w_A\sigma_A + w_B\sigma_B\). That ignores the covariance term and overstates the risk whenever \(\rho<1\). It is correct <i>only</i> in the special case \(\rho=+1\). Also remember to square the weights and the standard deviations inside the formula, and only take the square root at the very end to get \(\sigma_P\). A classic error is to forget the factor of 2 on the covariance term.</div>
+
+<!-- WORKED EXAMPLE: PORTFOLIO RISK (deck slides 10-15), correlation supplied -->
+<div class="scenario">
+<div class="sc-q"><strong>Problem (the full numeric set piece).</strong> (Deck two-stock portfolio.) With \(w_A=0.40\), \(w_B=0.60\), \(\sigma_A=8.723\%\), \(\sigma_B=7.829\%\), and covariance \(\sigma_{AB}=0.0019114\): (a) confirm the naive weighted-average risk and explain why it is wrong; (b) compute the correct portfolio variance and standard deviation; (c) state the implied correlation.</div>
+<div class="sc-a"><strong>Worked solution.</strong> Work in decimals: \(\sigma_A=0.08723\), \(\sigma_B=0.07829\).
+<div class="calc"><pre>
+(a) NAIVE (WRONG) weighted average of standard deviations:
+    w_A*sigma_A + w_B*sigma_B
+    = (0.40)(0.08723) + (0.60)(0.07829)
+    = 0.034892        + 0.046974
+    = 0.081866  = 8.19%        <-- "This is Wrong!" (ignores covariance)
+
+(b) CORRECT portfolio variance (three terms):
+    Term 1: w_A^2 * sigma_A^2 = (0.40)^2 * (0.08723)^2
+                              = 0.16 * 0.00760907 = 0.00121745
+    Term 2: w_B^2 * sigma_B^2 = (0.60)^2 * (0.07829)^2
+                              = 0.36 * 0.00612932 = 0.00220656
+    Term 3: 2*w_A*w_B*sigma_AB = 2 * 0.40 * 0.60 * 0.0019114
+                              = 0.48 * 0.0019114 = 0.00091747
+
+    sigma_P^2 = 0.00121745 + 0.00220656 + 0.00091747
+              = 0.00434148
+
+    sigma_P = sqrt(0.00434148) = 0.065890 = 6.59%
+
+(c) Implied correlation:
+    rho = sigma_AB / (sigma_A * sigma_B)
+        = 0.0019114 / (0.08723 * 0.07829)
+        = 0.0019114 / 0.0068294
+        = 0.280   (a low positive correlation)
+</pre></div>
+The correct portfolio standard deviation is <b>6.59%</b> (the deck's 6.5889%), well below both the naive 8.19% average <i>and</i> below either stock's own risk (8.72% and 7.83%). That gap, from 8.19% down to 6.59%, is the diversification benefit, and it exists because \(\rho=0.28<1\): the two stocks do not move in perfect lockstep, so some of their swings cancel.</div>
+</div>
+
+<div class="qa">
+<p class="q">Q. The portfolio's expected return (11.28%) is a plain weighted average of 12.08% and 10.75%, but its risk (6.59%) is below both 8.72% and 7.83%. How can risk be lower than either ingredient?</p>
+<div class="a">A. Because risk is not additive when assets are less than perfectly correlated. When Stock A has a bad month, Stock B is often not as bad (or is up), so the portfolio's monthly swings are smaller than either stock's. Return has no such cancellation (a good return in one does not "undo" a return in the other), so return stays a simple weighted average while risk gets a discount. This asymmetry, you keep the average return but shed risk, is exactly why diversification is called "the only free lunch in finance."</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 6. DIVERSIFICATION -->
+<!-- ============================================================ -->
+
+<div class="concept">
+<h3 id="rr-diversify">6. Diversification: why lower correlation cuts risk</h3>
+<p><b>Diversification</b> means spreading money across different assets so that no single asset's bad outcome dominates the portfolio (the deck: "spreading investments across different assets to reduce risk"). The mechanism is the covariance term in \(\sigma_P^2\). Hold the weights and individual risks fixed and only change \(\rho_{AB}\): a lower correlation shrinks that term and so shrinks portfolio risk.</p>
+<ul>
+<li>If \(\rho=+1\): \(\sigma_P = w_A\sigma_A + w_B\sigma_B\) exactly (the naive average). No benefit.</li>
+<li>As \(\rho\) falls below 1, \(\sigma_P\) drops below the weighted average. The lower the correlation, the bigger the drop.</li>
+<li>If \(\rho=-1\): the assets fully offset, and a suitable weight makes \(\sigma_P=0\) (a riskless combination).</li>
+</ul>
+<p>The deck visualises this with the \(N\times N\) grid of terms: \(N\) variance cells on the diagonal (white) and \(N(N-1)\) covariance cells off it (blue). As you add more stocks (\(N=10\), then \(N=20\)), the covariances vastly outnumber the variances, so <b>average covariance, not individual variance, ends up dominating portfolio risk</b>. This is why you cannot diversify risk away to zero in practice: the shared (systematic) co-movement remains.</p>
+</div>
+
+<div class="formula">
+\[ \text{Number of distinct covariances for } N \text{ assets} \;=\; \frac{N(N-1)}{2} \]
+</div>
+
+<p>This is the deck's "\(N(N-1)/2\) covariances to be calculated for \(N\) stocks." For \(N=2\) that is \(2(1)/2 = 1\) covariance (which is why the two-asset formula has a single covariance term); for \(N=10\) it is 45; for \(N=20\) it is 190.</p>
+
+<!-- WORKED EXAMPLE: correlation sensitivity -->
+<div class="scenario">
+<div class="sc-q"><strong>Problem.</strong> Keep \(w_A=0.40\), \(w_B=0.60\), \(\sigma_A=8.723\%\), \(\sigma_B=7.829\%\) from the deck example, but recompute the portfolio standard deviation for three correlations: \(\rho=+1\), \(\rho=0\), and \(\rho=-1\). Show how risk falls as correlation falls.</div>
+<div class="sc-a"><strong>Worked solution.</strong> Use \(\sigma_P^2 = w_A^2\sigma_A^2 + w_B^2\sigma_B^2 + 2w_Aw_B\rho\,\sigma_A\sigma_B\). The first two terms are fixed at \(0.00121745+0.00220656=0.00342401\); only the third term changes. The full cross piece (when \(\rho=1\)) is \(2(0.40)(0.60)(0.08723)(0.07829)=0.48\times0.0068294=0.00327811\).
+<div class="calc"><pre>
+rho = +1:  sigma_P^2 = 0.00342401 + 0.00327811 = 0.00670212
+           sigma_P   = sqrt(0.00670212) = 0.08187 = 8.19%
+           (equals the naive weighted average, as expected)
+
+rho =  0:  sigma_P^2 = 0.00342401 + 0          = 0.00342401
+           sigma_P   = sqrt(0.00342401) = 0.05851 = 5.85%
+
+rho = -1:  sigma_P^2 = 0.00342401 - 0.00327811 = 0.00014590
+           sigma_P   = sqrt(0.00014590) = 0.01208 = 1.21%
+</pre></div>
+As correlation drops from +1 to 0 to &minus;1, portfolio risk falls from <b>8.19% to 5.85% to 1.21%</b>, even though the two stocks' own risks never changed and the expected return stayed 11.28% throughout. This is diversification in one table: <b>lower correlation, lower risk, for free</b>. (The deck's actual \(\rho=0.28\) case gave 6.59%, sitting sensibly between the \(\rho=1\) and \(\rho=0\) results.)</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 7. SYSTEMATIC VS UNSYSTEMATIC RISK -->
+<!-- ============================================================ -->
+
+<div class="concept">
+<h3 id="rr-syst">7. Systematic vs unsystematic risk</h3>
+<p>Diversification cannot remove all risk because risk comes in two flavours, and only one of them cancels out. The deck splits total risk as \(\text{Total Risk} = \text{Systematic Risk} + \text{Unsystematic Risk}\) and shows the picture: as you add securities, the standard deviation of the portfolio falls and flattens out, but it never reaches zero. The part that flattens away is unsystematic; the floor it settles on is systematic.</p>
+<ul>
+<li><b>Unsystematic risk</b> (also "diversifiable," "nonsystematic," or "firm-specific" risk): events random and unrelated across firms. The deck's examples: a firm discovers a gold mine, lawsuits, a single firm's technological innovation, labour strikes. Across many assets the positive and negative surprises offset, so this risk shrinks toward zero in a large portfolio.</li>
+<li><b>Systematic risk</b> (also "nondiversifiable," "market," or "system-wide" risk): economy-wide events that hit all assets at once. The deck's examples: the business cycle, inflation shocks, productivity shocks, interest-rate changes, major technological change. Because returns on different assets are positively correlated on average (a shared economic driver), this risk does <i>not</i> disappear even in a well-diversified portfolio.</li>
+</ul>
+</div>
+
+<div class="formula">
+\[ \text{Total risk} \;=\; \text{Systematic (nondiversifiable)} \;+\; \text{Unsystematic (diversifiable)} \]
+</div>
+
+<div class="callout"><strong>Key term.</strong> <b>Systematic risk</b> is the market-wide risk you are paid to bear (it cannot be diversified away). <b>Unsystematic risk</b> is firm-specific risk you are <i>not</i> rewarded for, because a diversified investor can eliminate it for free. This is the foundation of CAPM in Section 9.</div>
+
+<!-- ============================================================ -->
+<!-- 8. BETA -->
+<!-- ============================================================ -->
+
+<div class="concept">
+<h3 id="rr-beta">8. Beta: measuring systematic risk</h3>
+<p>If only systematic risk is rewarded, we need to measure how much systematic risk an asset carries. That measure is <b>beta</b> (\(\beta\)). The deck defines it as "the slope coefficient in an OLS regression of stock returns on market returns": it describes how strongly the stock moves with the market. A stock with \(\beta=2\) goes up about 20% when the market goes up 10% (and down 20% when the market drops 10%); a stock with \(\beta=1\) moves with the market; \(\beta<1\) means it moves less than the market.</p>
+</div>
+
+<div class="formula">
+\[ \beta_i \;=\; \frac{\text{Cov}(R_i,\,R_m)}{\sigma_m^2} \;=\; \rho_{im}\,\frac{\sigma_i}{\sigma_m} \]
+</div>
+
+<p>where \(\beta_i\) is the beta of asset \(i\), \(\text{Cov}(R_i,R_m)\) is the covariance of the asset's return with the market return, \(\sigma_m^2\) is the variance of the market return, \(\sigma_i,\sigma_m\) are the standard deviations, and \(\rho_{im}\) is their correlation. The market itself has \(\beta=1\) by definition. Beta of a portfolio is the weighted average of the component betas (the deck stresses this is a linear relation):</p>
+
+<div class="formula">
+\[ \beta_P \;=\; \sum_i w_i\,\beta_i \]
+</div>
+
+<!-- WORKED EXAMPLE: portfolio beta (deck slide 28) -->
+<div class="scenario">
+<div class="sc-q"><strong>Problem.</strong> (Deck.) You hold 30% in Asset X with \(\beta_X=1.4\) and 70% in Asset Y with \(\beta_Y=0.8\). Find the portfolio beta.</div>
+<div class="sc-a"><strong>Worked solution.</strong>
+<div class="calc"><pre>
+beta_P = w_X*beta_X + w_Y*beta_Y
+       = (0.30)(1.4) + (0.70)(0.8)
+       = 0.42        + 0.56
+       = 0.98
+</pre></div>
+The portfolio beta is <b>0.98</b>, slightly less sensitive to the market than the market itself. This shows directly that an asset's beta is the contribution it makes to the portfolio's systematic risk.</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 9. CAPM / SML -->
+<!-- ============================================================ -->
+
+<div class="concept">
+<h3 id="rr-capm">9. CAPM and the Security Market Line</h3>
+<p>The <b>Capital Asset Pricing Model (CAPM)</b> says investors are rewarded only for systematic risk (beta), not for diversifiable risk. The required (expected) return on an asset equals the risk-free rate plus beta times the <b>market risk premium</b> (the extra return the market portfolio earns over the risk-free rate). Plotted with beta on the x-axis, this relationship is a straight line the deck calls the <b>Security Market Line (SML)</b>.</p>
+</div>
+
+<div class="formula">
+\[ E(R_i) \;=\; R_f \;+\; \beta_i\,\bigl(E(R_m) - R_f\bigr) \]
+</div>
+
+<p>where \(E(R_i)\) is the asset's expected (required) return, \(R_f\) is the risk-free rate, \(\beta_i\) is the asset's beta, \(E(R_m)\) is the expected market return, and \(\bigl(E(R_m)-R_f\bigr)\) is the market risk premium. The deck's problems give the premium directly (for example 7%), so you often plug it straight in.</p>
+
+<div class="callout"><strong>Key term.</strong> <b>Market risk premium</b> \(= E(R_m) - R_f\): the reward per unit of beta. CAPM says total reward scales linearly with beta, the only risk that survives diversification.</div>
+
+<!-- WORKED EXAMPLE: CAPM problems (deck slide 30) -->
+<div class="scenario">
+<div class="sc-q"><strong>Problem.</strong> (Deck.) The risk-free rate is \(R_f=4\%\) and the market risk premium is \(E(R_m)-R_f=7\%\). (a) An asset has \(\beta=1.2\); find its expected return and interpret 1.2. (b) Another asset has \(\beta=0.6\); find its expected return. (c) Invest half your money in each; find the portfolio beta and expected return. (d) Why is the portfolio's expected return below the first asset's?</div>
+<div class="sc-a"><strong>Worked solution.</strong>
+<div class="calc"><pre>
+CAPM: E(R) = R_f + beta * (market premium) = 4% + beta * 7%
+
+(a) beta = 1.2:  E(R) = 4% + 1.2*7% = 4% + 8.4% = 12.4%
+    Interpretation: beta=1.2 means the asset is 20% more volatile
+    than the market; it moves about 1.2% for each 1% market move,
+    so it demands a higher return than the market.
+
+(b) beta = 0.6:  E(R) = 4% + 0.6*7% = 4% + 4.2% = 8.2%
+
+(c) Portfolio (50/50):
+    beta_P = 0.5*1.2 + 0.5*0.6 = 0.6 + 0.3 = 0.90
+    E(R_P) = 4% + 0.90*7% = 4% + 6.3% = 10.3%
+    (Check: 0.5*12.4% + 0.5*8.2% = 6.2% + 4.1% = 10.3%. Matches.)
+
+(d) The portfolio (beta 0.90) carries LESS systematic risk than the
+    first asset (beta 1.2), so CAPM rewards it with a LOWER expected
+    return. Lower risk, lower required return.
+</pre></div>
+<b>(a)</b> 12.4%; <b>(b)</b> 8.2%; <b>(c)</b> beta 0.90, expected return 10.3%; <b>(d)</b> the portfolio has lower beta, hence lower required return. And no, this does not make the first asset "better": it just has more systematic risk. On a risk-adjusted basis the portfolio may be preferable; you are simply choosing a different point on the SML.</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 10. EFFICIENT FRONTIER, SHARPE, CML -->
+<!-- ============================================================ -->
+
+<div class="concept">
+<h3 id="rr-frontier">10. Efficient frontier, Sharpe ratio, and the Capital Market Line</h3>
+<p>The deck closes the portfolio story by asking: of all the variables a manager controls (monthly returns, average return, standard deviation, covariance, weights), which can actually be <i>chosen</i>? The answer is the <b>weights</b>. By sweeping the weights you trace out a curve of (risk, return) combinations.</p>
+<ul>
+<li><b>Efficient frontier.</b> The set of portfolios that give the highest expected return for each level of risk (equivalently, the lowest risk for each level of return). Rational investors only hold portfolios on this frontier; anything below it is dominated. The deck builds this by Python simulation over many weight combinations.</li>
+<li><b>Sharpe ratio.</b> A reward-to-(total)-risk ratio: the portfolio's risk premium divided by its standard deviation. The deck defines it exactly this way and computes it for all weight combinations at a 5% risk-free rate. Higher Sharpe is better: more excess return per unit of total risk.</li>
+<li><b>Capital Market Line (CML).</b> The straight line from the risk-free asset through the single best (highest-Sharpe) risky portfolio, the "tangency" portfolio. It shows the best risk/return trade-off available once you can also lend or borrow at the risk-free rate.</li>
+</ul>
+</div>
+
+<div class="formula">
+\[ \text{Sharpe ratio} \;=\; \frac{E(R_P) - R_f}{\sigma_P} \]
+</div>
+
+<p>where \(E(R_P)\) is the portfolio expected return, \(R_f\) is the risk-free rate, and \(\sigma_P\) is the portfolio standard deviation (total risk). The numerator \(E(R_P)-R_f\) is the risk premium.</p>
+
+<div class="callout warn"><strong>Exam trap.</strong> The <b>Sharpe ratio uses total risk \(\sigma_P\)</b> in the denominator (standard deviation), whereas <b>CAPM/SML uses systematic risk \(\beta\)</b>. Do not mix them. Likewise, the <b>Capital Market Line</b> (return vs total risk \(\sigma\), for efficient portfolios) is different from the <b>Security Market Line</b> (return vs \(\beta\), for any asset). Same idea (reward for risk), different risk measure on the x-axis.</p></div>
+
+<!-- WORKED EXAMPLE: Sharpe ratio -->
+<div class="scenario">
+<div class="sc-q"><strong>Problem.</strong> Using the deck portfolio, \(E(R_P)=11.28\%\) and \(\sigma_P=6.59\%\), with a risk-free rate of \(R_f=5\%\) (the deck's assumption). Compute the Sharpe ratio.</div>
+<div class="sc-a"><strong>Worked solution.</strong>
+<div class="calc"><pre>
+Sharpe = (E(R_P) - R_f) / sigma_P
+       = (11.28% - 5.00%) / 6.59%
+       = 6.28% / 6.59%
+       = 0.953
+</pre></div>
+The Sharpe ratio is about <b>0.95</b>: the portfolio earns roughly 0.95% of excess return for every 1% of total risk. A manager sweeping the weights would pick the combination that <i>maximises</i> this number; that tangency portfolio defines the Capital Market Line.</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 11. SHORT SELLING -->
+<!-- ============================================================ -->
+
+<div class="concept">
+<h3 id="rr-short">11. Short selling</h3>
+<p><b>Short selling</b> is selling a security you do not own, expecting its price to fall, then buying it back later (cheaper, you hope) to return it and pocket the difference (the deck's definition). It lets a manager profit from a falling price and, in portfolio terms, take a <b>negative weight</b> on an asset (which can push another asset's weight above 1). The deck walks through a concrete borrow-and-sell example.</p>
+</div>
+
+<!-- WORKED EXAMPLE: short sale (deck slide 24) -->
+<div class="scenario">
+<div class="sc-q"><strong>Problem.</strong> (Deck.) Trader A thinks Stock ABC will fall but owns none. Trader B owns 1 share, current price Rs. 100, and lends it to A for Rs. 1 per day. A sells the borrowed share today at Rs. 100. Next day the price drops to Rs. 80, so A buys it back and returns it to B. What is A's profit?</div>
+<div class="sc-a"><strong>Worked solution.</strong>
+<div class="calc"><pre>
+Sell borrowed share today      : +100
+Buy it back next day           :  -80
+Pay borrowing fee (1 day)      :   -1
+-----------------------------------------
+Profit = 100 - 80 - 1 = Rs. 19
+</pre></div>
+A's profit is <b>Rs. 19</b>. If instead the price had <i>risen</i>, A would buy back at a higher price and lose money: a short seller's loss is potentially unlimited, because the price can rise without bound.</div>
+</div>
+
+<div class="callout warn"><strong>Exam trap.</strong> A short position has <b>limited gain but unlimited loss</b>: the best case is the price going to zero (gain capped at the sale price minus fees), while a rising price has no ceiling. This is the mirror image of a long position, which has limited loss (price to zero) but unlimited gain.</div>
+
+<!-- ============================================================ -->
+<!-- 12. LIKELY EXAM QUESTIONS -->
+<!-- ============================================================ -->
+
+<h3 id="rr-exam">12. Likely exam questions</h3>
+
+<div class="mcq">
+<p class="stem">1. A stock has returns of &minus;10%, 0%, and 20% with probabilities 0.3, 0.4, and 0.3. Its expected return is:</p>
+<ol class="opts" type="A">
+<li>2.0%</li>
+<li>3.0%</li>
+<li>5.0%</li>
+<li>10.0%</li>
+</ol>
+<p class="ans">Answer: B. \(E(R)=0.3(-10\%)+0.4(0\%)+0.3(20\%)=-3\%+0\%+6\%=3\%\). The probabilities sum to 1, so no rescaling is needed.</p>
+</div>
+
+<div class="mcq">
+<p class="stem">2. Standard deviation is preferred to variance for reporting risk mainly because:</p>
+<ol class="opts" type="A">
+<li>it is always smaller than the variance</li>
+<li>it is in the same units as the return, so it is comparable to the mean</li>
+<li>it cannot be negative while variance can</li>
+<li>it ignores the sign of deviations and variance does not</li>
+</ol>
+<p class="ans">Answer: B. Variance is in squared units (percent-squared); taking the square root puts standard deviation back into percent, directly comparable to the expected return. (A is false in general, C is false since variance is also non-negative, D is false since both use squared deviations.)</p>
+</div>
+
+<div class="mcq">
+<p class="stem">3. For a two-asset portfolio, which statement is always true regardless of correlation?</p>
+<ol class="opts" type="A">
+<li>\(\sigma_P = w_A\sigma_A + w_B\sigma_B\)</li>
+<li>\(E(R_P) = w_A E(R_A) + w_B E(R_B)\)</li>
+<li>\(\sigma_P < \min(\sigma_A,\sigma_B)\)</li>
+<li>\(E(R_P) > \max(E(R_A),E(R_B))\)</li>
+</ol>
+<p class="ans">Answer: B. Expected return is always the weighted average. (A holds only when \(\rho=+1\); C is not guaranteed; D is impossible since a weighted average cannot exceed the largest input.)</p>
+</div>
+
+<div class="mcq">
+<p class="stem">4. In the deck's two-stock portfolio, the naive figure 8.19% was labelled "wrong" because it:</p>
+<ol class="opts" type="A">
+<li>used the wrong weights</li>
+<li>averaged the standard deviations and ignored the covariance term</li>
+<li>forgot to take a square root</li>
+<li>used arithmetic instead of geometric returns</li>
+</ol>
+<p class="ans">Answer: B. 8.19% is \(w_A\sigma_A+w_B\sigma_B\), which omits the \(2w_Aw_B\sigma_{AB}\) term. The correct value, including covariance, is 6.59%.</p>
+</div>
+
+<div class="mcq">
+<p class="stem">5. If two assets have correlation \(\rho=-1\), a suitable weighting can make the portfolio standard deviation:</p>
+<ol class="opts" type="A">
+<li>equal to the larger of the two</li>
+<li>equal to the weighted average</li>
+<li>exactly zero</li>
+<li>negative</li>
+</ol>
+<p class="ans">Answer: C. With perfect negative correlation the assets fully offset, so the right weights drive \(\sigma_P\) to zero. Standard deviation can never be negative (D), and the cancellation beats the average (B).</p>
+</div>
+
+<div class="mcq">
+<p class="stem">6. Which risk is NOT reduced by holding many securities?</p>
+<ol class="opts" type="A">
+<li>firm-specific risk</li>
+<li>unsystematic risk</li>
+<li>diversifiable risk</li>
+<li>systematic risk</li>
+</ol>
+<p class="ans">Answer: D. Systematic (market-wide) risk affects all assets together and cannot be diversified away. The other three are different names for the same diversifiable, firm-specific risk.</p>
+</div>
+
+<div class="mcq">
+<p class="stem">7. Under CAPM, with \(R_f=4\%\) and market premium 7%, an asset with \(\beta=0\) has an expected return of:</p>
+<ol class="opts" type="A">
+<li>0%</li>
+<li>4%</li>
+<li>7%</li>
+<li>11%</li>
+</ol>
+<p class="ans">Answer: B. \(E(R)=R_f+\beta(\text{premium})=4\%+0(7\%)=4\%\). A zero-beta asset carries no systematic risk, so it earns only the risk-free rate.</p>
+</div>
+
+<div class="mcq">
+<p class="stem">8. The Sharpe ratio and the Security Market Line differ in that:</p>
+<ol class="opts" type="A">
+<li>the Sharpe ratio uses beta and the SML uses standard deviation</li>
+<li>the Sharpe ratio uses total risk (\(\sigma\)) and the SML uses systematic risk (\(\beta\))</li>
+<li>both use beta</li>
+<li>both use standard deviation</li>
+</ol>
+<p class="ans">Answer: B. Sharpe = excess return per unit of total risk \(\sigma\); the SML (CAPM) prices return against systematic risk \(\beta\). Mixing them up is a classic error.</p>
+</div>
+
+<div class="mcq">
+<p class="stem">9. A portfolio has 25% in an asset with \(\beta=1.6\) and 75% in an asset with \(\beta=0.8\). The portfolio beta is:</p>
+<ol class="opts" type="A">
+<li>0.80</li>
+<li>1.00</li>
+<li>1.20</li>
+<li>2.40</li>
+</ol>
+<p class="ans">Answer: B. \(\beta_P=0.25(1.6)+0.75(0.8)=0.40+0.60=1.00\). Portfolio beta is the weighted average of the component betas.</p>
+</div>
+
+<div class="mcq">
+<p class="stem">10. A short seller borrows a share, sells it at Rs. 100, pays Rs. 2 total borrowing fees, and buys it back at Rs. 90 to return it. The profit is:</p>
+<ol class="opts" type="A">
+<li>Rs. 8</li>
+<li>Rs. 10</li>
+<li>Rs. 12</li>
+<li>Rs. 188</li>
+</ol>
+<p class="ans">Answer: A. Profit \(=100-90-2=\text{Rs. }8\). Sell high, buy back low, subtract the borrowing cost.</p>
+</div>
+
+<div class="qa">
+<p class="q">Conceptual long answer 1. Explain why a portfolio's expected return is a simple weighted average of the assets' returns, but its risk is not a simple weighted average of the assets' standard deviations. Use the deck's two-stock numbers (return 11.28%, risk 6.59% vs naive 8.19%) to illustrate.</p>
+<div class="a">A. Expected return is a <i>linear</i> function of the asset returns: the portfolio return in any month is \(w_A R_A + w_B R_B\), and the expectation of a weighted sum is the weighted sum of the expectations, with no interaction term. So \(E(R_P)=0.40(12.08\%)+0.60(10.75\%)=11.28\%\), exactly the average, and it must lie between the two inputs. Risk is different because variance is a <i>quadratic</i> function: squaring \(w_A R_A + w_B R_B\) produces a cross term \(2w_Aw_B R_A R_B\), whose expectation involves the <b>covariance</b> of the two assets. So \(\sigma_P^2=w_A^2\sigma_A^2+w_B^2\sigma_B^2+2w_Aw_B\sigma_{AB}\). When the assets are less than perfectly correlated (here \(\rho=0.28\)), their swings partly cancel, and the covariance term is smaller than it would be under \(\rho=1\). The result is \(\sigma_P=6.59\%\), well below the naive weighted average of 8.19% (which would only be correct if \(\rho=1\)) and even below either stock's own risk (8.72% and 7.83%). In short: returns add up cleanly, but risks partly offset, and that offset is the entire value of diversification, you keep the average return while shedding risk.</div>
+</div>
+
+<div class="qa">
+<p class="q">Conceptual long answer 2. Distinguish systematic from unsystematic risk, explain why only systematic risk is priced, and connect this to beta and CAPM.</p>
+<div class="a">A. <b>Unsystematic (diversifiable, firm-specific) risk</b> comes from events unique to a firm: a lawsuit, a strike, a gold-mine discovery, a single-company innovation. These surprises are random and unrelated across firms, so in a large portfolio the good and bad surprises offset and this risk shrinks toward zero (the deck's curve flattening as securities are added). <b>Systematic (nondiversifiable, market) risk</b> comes from economy-wide forces (the business cycle, inflation shocks, interest-rate changes) that hit all assets together; because asset returns are positively correlated on average through these shared drivers, this risk never disappears, no matter how many stocks you hold. Markets only reward risk that <i>cannot</i> be avoided: a diversified investor can eliminate unsystematic risk for free, so no one would pay a premium to avoid it, which means it earns no extra return. Only systematic risk commands a premium. <b>Beta</b> measures exactly that systematic exposure (the sensitivity of an asset's return to the market, the slope of returns regressed on the market). <b>CAPM</b> then prices the asset accordingly: \(E(R_i)=R_f+\beta_i(E(R_m)-R_f)\). Required return rises linearly with beta and ignores total standard deviation, because the diversifiable part of total risk is not compensated. That is why two stocks with very different standard deviations but the same beta have the same required return.</div>
+</div>
+
+<div class="scenario">
+<div class="sc-q"><strong>Worked numeric problem 1 (single-asset return and risk).</strong> A stock has three scenarios next year: recession (probability 0.25, return &minus;8%), normal (probability 0.50, return 10%), boom (probability 0.25, return 24%). Compute the expected return, variance, and standard deviation.</div>
+<div class="sc-a"><strong>Worked solution.</strong>
+<div class="calc"><pre>
+Expected return:
+  E(R) = 0.25(-8%) + 0.50(10%) + 0.25(24%)
+       = -2% + 5% + 6% = 9%
+
+Variance (use decimals, E(R)=0.09):
+  recession: d=-0.08-0.09=-0.17, d^2=0.0289, *0.25=0.007225
+  normal   : d= 0.10-0.09= 0.01, d^2=0.0001, *0.50=0.000050
+  boom     : d= 0.24-0.09= 0.15, d^2=0.0225, *0.25=0.005625
+  sigma^2 = 0.007225 + 0.000050 + 0.005625 = 0.012900
+
+Std dev:
+  sigma = sqrt(0.012900) = 0.1136 = 11.36%
+</pre></div>
+<b>Answer:</b> expected return 9%, variance 0.0129, standard deviation about <b>11.36%</b>.</div>
+</div>
+
+<div class="scenario">
+<div class="sc-q"><strong>Worked numeric problem 2 (two-asset portfolio risk and return).</strong> Asset A: \(E(R_A)=14\%\), \(\sigma_A=20\%\). Asset B: \(E(R_B)=8\%\), \(\sigma_B=12\%\). Correlation \(\rho_{AB}=0.30\). You invest 60% in A and 40% in B. Compute the portfolio expected return and standard deviation, and compare with the naive weighted-average risk.</div>
+<div class="sc-a"><strong>Worked solution.</strong>
+<div class="calc"><pre>
+Expected return:
+  E(R_P) = 0.60(14%) + 0.40(8%) = 8.4% + 3.2% = 11.6%
+
+Covariance:
+  sigma_AB = rho * sigma_A * sigma_B = 0.30 * 0.20 * 0.12 = 0.0072
+
+Portfolio variance (decimals):
+  Term1: (0.60)^2*(0.20)^2 = 0.36*0.04 = 0.014400
+  Term2: (0.40)^2*(0.12)^2 = 0.16*0.0144 = 0.002304
+  Term3: 2*0.60*0.40*0.0072 = 0.48*0.0072 = 0.003456
+  sigma_P^2 = 0.014400 + 0.002304 + 0.003456 = 0.020160
+
+Std dev:
+  sigma_P = sqrt(0.020160) = 0.1420 = 14.20%
+
+Naive (wrong) weighted average:
+  0.60*20% + 0.40*12% = 12% + 4.8% = 16.8%
+</pre></div>
+<b>Answer:</b> expected return <b>11.6%</b>, standard deviation <b>14.20%</b>. The diversification benefit is the drop from 16.8% (naive) to 14.20% (correct), available because \(\rho=0.30<1\).</div>
+</div>
+
+<div class="scenario">
+<div class="sc-q"><strong>Worked numeric problem 3 (CAPM and portfolio beta).</strong> The risk-free rate is 6% and the expected market return is 14%. Stock P has \(\beta=1.5\); Stock Q has \(\beta=0.7\). (a) Find each stock's required return. (b) You invest 40% in P and 60% in Q; find the portfolio beta and its required return two ways. (c) If Stock P is actually expected to return 19%, is it overpriced or underpriced?</div>
+<div class="sc-a"><strong>Worked solution.</strong>
+<div class="calc"><pre>
+Market premium = E(R_m) - R_f = 14% - 6% = 8%
+
+(a) CAPM: E(R) = 6% + beta*8%
+    P: 6% + 1.5*8% = 6% + 12% = 18%
+    Q: 6% + 0.7*8% = 6% + 5.6% = 11.6%
+
+(b) Portfolio beta:
+    beta_P = 0.40*1.5 + 0.60*0.7 = 0.60 + 0.42 = 1.02
+    Method 1 (CAPM on beta_P): 6% + 1.02*8% = 6% + 8.16% = 14.16%
+    Method 2 (weighted avg of returns): 0.40*18% + 0.60*11.6%
+                                      = 7.2% + 6.96% = 14.16%  (matches)
+
+(c) Required return for P is 18%, but it is expected to return 19%.
+    Expected (19%) > required (18%), so it offers MORE than its
+    fair return: it is UNDERPRICED (a buy; it plots above the SML).
+</pre></div>
+<b>Answer:</b> (a) P requires 18%, Q requires 11.6%; (b) portfolio beta 1.02, required return 14.16% (both methods agree); (c) P is <b>underpriced</b> because its expected return exceeds its CAPM-required return.</div>
+</div>
+
+</section>

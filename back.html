@@ -1,0 +1,67 @@
+<section id="cheatsheet">
+  <h2>One-page cheatsheet</h2>
+  <div class="callout"><strong>Tape this inside your head.</strong> If you can expand every line out loud, you are ready. Money is written plainly; the math renders with MathJax.</div>
+
+  <div class="concept">
+    <h3>Rates and compounding</h3>
+    <ul>
+      <li>Continuous to/from frequency m: \( R_c = m\ln(1+R_m/m) \), \( R_m = m(e^{R_c/m}-1) \).</li>
+      <li>Grow and discount: \( FV = PV\,e^{rT} \), \( PV = FV\,e^{-rT} \). More frequent compounding gives a higher effective rate; continuous is the limit.</li>
+    </ul>
+  </div>
+
+  <div class="concept">
+    <h3>Forwards, futures, hedging</h3>
+    <ul>
+      <li>Forward price: \( F_0 = S_0 e^{rT} \); with yield \( F_0 = S_0 e^{(r-q)T} \); with storage cost u, \( F_0 = S_0 e^{(r+u)T} \). If the quote differs from this, there is an arbitrage.</li>
+      <li>Long futures payoff \( S_T - F_0 \); short \( F_0 - S_T \). Daily marking to market; a margin call hits when the balance falls below the maintenance margin.</li>
+      <li>Basis = spot minus futures. Basis risk is the basis being uncertain at close-out.</li>
+      <li>Optimal hedge ratio \( h^* = \rho\,\sigma_S/\sigma_F \); contracts \( N^* = h^*Q_A/Q_F \); change beta with \( N^* = (\beta_{\text{orig}}-\beta_{\text{target}})V_A/V_F \).</li>
+    </ul>
+  </div>
+
+  <div class="concept">
+    <h3>Options: positions and bounds</h3>
+    <ul>
+      <li>Four positions: long call, long put (you hold the right), short call, short put (you have the obligation).</li>
+      <li>Payoffs: long call \( \max(S_T-K,0) \), long put \( \max(K-S_T,0) \). Profit subtracts (long) or adds (short) the premium.</li>
+      <li>Lower bounds: \( c \ge S_0 - Ke^{-rT} \), \( p \ge Ke^{-rT} - S_0 \). American is worth at least as much as European.</li>
+      <li>Put-call parity \( c + Ke^{-rT} = p + S_0 \). Rearrange to price either option.</li>
+    </ul>
+  </div>
+
+  <div class="concept">
+    <h3>Strategies in one line each</h3>
+    <ul>
+      <li>Bull spread: buy low strike, sell high (calls or puts), profit if up. Bear spread is the mirror.</li>
+      <li>Butterfly: buy low, sell two middle, buy high; profits near the middle strike; small fixed cost.</li>
+      <li>Straddle: buy call + put at same K (bet on a big move either way). Strangle: same but OTM strikes, cheaper.</li>
+      <li>Strip: 1 call + 2 puts (down-leaning). Strap: 2 calls + 1 put (up-leaning).</li>
+      <li>Always build the profit table: ranges, each leg's payoff, total, then profit. The loss range falls out.</li>
+    </ul>
+  </div>
+
+  <div class="concept">
+    <h3>Black-Scholes and the Greeks</h3>
+    <ul>
+      <li>\( c = S_0 N(d_1) - Ke^{-rT}N(d_2) \); \( d_1 = \dfrac{\ln(S_0/K)+(r+\sigma^2/2)T}{\sigma\sqrt{T}} \), \( d_2 = d_1 - \sigma\sqrt{T} \).</li>
+      <li>Delta = sensitivity to the underlying (call delta \( = N(d_1) \)); Gamma = change in delta; Vega = sensitivity to volatility; Theta = time decay; Rho = sensitivity to rates. Delta-neutral means zero net delta.</li>
+    </ul>
+  </div>
+
+  <div class="concept">
+    <h3>Swaps, portfolio, operational risk</h3>
+    <ul>
+      <li>Plain vanilla swap: exchange fixed for floating on a notional. Comparative advantage gain = (fixed-rate gap) minus (floating-rate gap), shared between the parties and the bank.</li>
+      <li>Portfolio: \( \sigma_p = \sqrt{w_1^2\sigma_1^2 + w_2^2\sigma_2^2 + 2w_1w_2\rho\sigma_1\sigma_2} \). Lower correlation means more diversification benefit.</li>
+      <li>Operational risk: loss from failed people, processes, systems, or external events (includes legal, excludes strategic and reputational). Framework: identify, assess, measure, control, monitor.</li>
+    </ul>
+  </div>
+
+  <div class="callout warn"><strong>Three habits that win marks.</strong> Write the formula before the numbers. For every option question give profit condition, exercise condition, and a labelled diagram. For every strategy build the profit table.</div>
+</section>
+
+</main>
+</div>
+</body>
+</html>

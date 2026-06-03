@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Risk Analytics | Final Exam Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{
+  --paper:#f6f1e6; --paper-card:#fffdf9; --paper-sink:#efe7d6;
+  --ink:#221f19; --ink-soft:#534c40; --ink-mute:#8b8374;
+  --rule:#e6ddca; --rule-2:#d6cab0;
+  --teal:#114c47; --teal-deep:#0a3a36; --teal-tint:#e7efed;
+  --ochre:#a9772e; --ochre-tint:#f4ead4; --ochre-bright:#d8a657;
+  --good:#37684a; --good-tint:#e7f0e9;
+  --warn:#a8442b; --warn-tint:#f6e7e0;
+  --ivory:#f6f1e6;
+  --radius:7px; --radius-sm:4px; --radius-lg:14px;
+  --shadow-sm:0 1px 2px rgba(34,31,25,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'Newsreader',Georgia,serif;background:var(--paper);color:var(--ink);line-height:1.72;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-size:17px}
+::selection{background:#cfe0dd;color:var(--teal-deep)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--paper-sink)}
+::-webkit-scrollbar-thumb{background:var(--rule-2);border:3px solid var(--paper-sink);border-radius:6px}
+.app{display:grid;grid-template-columns:286px 1fr;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{background:var(--paper-sink);border-right:1px solid var(--rule-2);padding:30px 18px 40px;position:sticky;top:0;height:100vh;overflow-y:auto;font-family:'Inter',system-ui,sans-serif}
+.sidebar .brand{font-family:'Newsreader',Georgia,serif;font-weight:600;font-size:21px;color:var(--teal-deep);line-height:1.12;padding:0 8px}
+.sidebar .brand-rule{width:34px;height:2px;background:var(--ochre);margin:12px 8px 8px;border-radius:1px}
+.sidebar .brand-sub{font-size:10px;color:var(--ink-mute);padding:0 8px;margin-bottom:24px;text-transform:uppercase;letter-spacing:2px;font-weight:700}
+.sidebar h3{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:var(--ochre);margin:22px 8px 7px;padding-bottom:6px;border-bottom:1px solid var(--rule-2)}
+.sidebar a{display:flex;gap:5px;padding:5px 9px;border-radius:5px;color:var(--ink-soft);text-decoration:none;font-size:13px;line-height:1.35;margin-bottom:1px;font-weight:500;border-left:2px solid transparent;transition:all .12s ease}
+.sidebar a:hover{background:var(--paper-card);color:var(--teal);border-left-color:var(--ochre)}
+.sidebar a .num{color:var(--ink-mute);display:inline-block;width:20px;flex:none;font-variant-numeric:tabular-nums;font-weight:600}
+
+/* MAIN */
+main{padding:60px 76px 140px;max-width:940px}
+main>section{margin-bottom:60px;scroll-margin-top:20px}
+.eyebrow{font-family:'Inter',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.2em;color:var(--ochre);margin-bottom:12px}
+h1{font-family:'Newsreader',Georgia,serif;font-size:54px;font-weight:600;line-height:1.04;letter-spacing:-.02em;text-wrap:balance;margin-bottom:14px}
+h2{font-family:'Newsreader',Georgia,serif;font-size:29px;font-weight:600;color:var(--ink);margin:48px 0 18px;line-height:1.18;letter-spacing:-.01em;text-wrap:balance;scroll-margin-top:20px}
+h2::before{content:"";display:block;width:32px;height:2px;background:var(--ochre);margin-bottom:15px;border-radius:1px}
+section>h2:first-child{margin-top:0}
+h3{font-family:'Inter',system-ui,sans-serif;font-size:14.5px;font-weight:700;color:var(--teal);margin:0 0 9px;display:flex;align-items:center;gap:8px}
+h3::before{content:"";width:6px;height:6px;background:var(--ochre);flex:none;border-radius:1px;transform:rotate(45deg)}
+h4{font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:var(--ink);letter-spacing:.02em;margin:18px 0 8px}
+p{margin:0 0 13px;text-wrap:pretty}
+ul,ol{margin:0 0 13px 24px}
+li{margin-bottom:6px}
+li::marker{color:var(--ochre)}
+a{color:var(--teal);text-decoration:none;border-bottom:1px solid var(--rule-2)}
+a:hover{border-bottom-color:var(--teal)}
+strong{font-weight:600;color:var(--ink)}
+em{font-style:italic}
+
+/* COVER */
+.cover{position:relative;background:var(--teal-deep);color:var(--ivory);border-radius:var(--radius);padding:54px 52px;margin-bottom:34px;overflow:hidden}
+.cover::after{content:"";position:absolute;inset:14px;border:1px solid rgba(246,241,230,.14);border-radius:3px;pointer-events:none}
+.cover .eyebrow{color:var(--ochre-bright);margin-bottom:18px}
+.cover h1{color:var(--ivory);font-size:56px;margin-bottom:0}
+.cover-rule{width:64px;height:3px;background:var(--ochre-bright);margin:22px 0 20px;border-radius:2px}
+.cover-lead{font-family:'Inter',sans-serif;font-size:16px;font-weight:400;line-height:1.6;color:rgba(246,241,230,.82);max-width:56ch}
+.cover-meta{display:grid;grid-template-columns:1fr 1fr;margin-top:30px;border-top:1px solid rgba(246,241,230,.18)}
+.cover-meta>div{padding:13px 0;border-bottom:1px solid rgba(246,241,230,.1)}
+.cover-meta>div:nth-child(odd){padding-right:24px}
+.cover-meta dt{font-family:'Inter',sans-serif;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:var(--ochre-bright);margin-bottom:3px}
+.cover-meta dd{font-family:'Inter',sans-serif;font-size:14px;color:var(--ivory)}
+
+/* CONCEPT */
+.concept{background:var(--paper-card);border:1px solid var(--rule);border-radius:var(--radius);padding:22px 26px;margin:0 0 16px}
+.concept h3{margin-bottom:11px}
+.concept p:last-child,.concept ul:last-child,.concept ol:last-child{margin-bottom:0}
+
+/* CALLOUT */
+.callout{background:var(--teal-tint);border-left:3px solid var(--teal);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:13px 18px;margin:0 0 16px;font-size:16px;line-height:1.62}
+.callout.warn{background:var(--warn-tint);border-left-color:var(--warn)}
+.callout strong{color:var(--teal-deep)}
+.callout.warn strong{color:var(--warn)}
+
+/* FORMULA */
+.formula{background:var(--paper-card);border:1px solid var(--rule);border-left:3px solid var(--ochre);border-radius:0 var(--radius) var(--radius) 0;padding:6px 20px;margin:0 0 16px;overflow-x:auto}
+.formula-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:13px;margin:0 0 18px}
+.formula-card{background:var(--paper-card);border:1px solid var(--rule);border-radius:var(--radius);padding:14px 18px}
+.formula-card .fc-name{font-family:'Inter',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ochre);margin-bottom:4px}
+
+/* COMPARE TABLE */
+table.cmp{width:100%;border-collapse:collapse;margin:4px 0 18px;font-family:'Inter',sans-serif;font-size:12.5px;line-height:1.5;background:var(--paper-card);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
+table.cmp th{background:var(--teal);color:var(--ivory);text-align:left;padding:10px 13px;font-weight:600;font-size:11.5px;letter-spacing:.03em;vertical-align:top}
+table.cmp td{border-bottom:1px solid var(--rule);padding:9px 13px;vertical-align:top;color:var(--ink-soft)}
+table.cmp tr:nth-child(even) td{background:var(--paper-sink)}
+table.cmp tr:last-child td{border-bottom:none}
+table.cmp strong{color:var(--ink)}
+
+/* Q&A */
+.qa{border:1px solid var(--rule);border-radius:var(--radius);padding:18px 22px;margin:0 0 14px;background:var(--paper-card)}
+.qa .q{font-weight:600;font-family:'Inter',sans-serif;font-size:14.5px;line-height:1.5;color:var(--ink);margin-bottom:11px}
+.qa .a{font-size:16px;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:12px}
+.qa .a p:last-child{margin-bottom:0}
+
+/* MCQ */
+.mcq{background:var(--paper-card);border:1px solid var(--rule);border-radius:var(--radius);padding:16px 20px;margin:0 0 12px}
+.mcq .stem{font-family:'Inter',sans-serif;font-weight:600;font-size:14px;line-height:1.5;color:var(--ink);margin-bottom:9px}
+.mcq ol.opts{font-family:'Inter',sans-serif;font-size:13.5px;margin:0 0 10px 22px;color:var(--ink-soft)}
+.mcq ol.opts li{margin-bottom:4px;padding-left:3px}
+.mcq .ans{font-family:'Inter',sans-serif;font-size:13px;line-height:1.55;color:var(--good);background:var(--good-tint);border-left:3px solid var(--good);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:9px 13px}
+
+/* SCENARIO (worked problem) */
+.scenario{background:var(--ochre-tint);border:1px solid #e7d6ad;border-radius:var(--radius);padding:18px 22px;margin:0 0 16px}
+.scenario .sc-q{font-size:16px;line-height:1.6;color:var(--ink);margin-bottom:11px}
+.scenario .sc-q strong{color:var(--ochre)}
+.scenario .sc-a{font-size:15.5px;color:var(--ink-soft);border-top:1px solid #e7d6ad;padding-top:12px}
+.scenario .sc-a p:last-child{margin-bottom:0}
+
+/* CALC */
+.calc{margin:2px 0 16px}
+.calc pre{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.65;background:var(--teal-deep);color:#cfe4e0;border-radius:var(--radius);padding:15px 18px;overflow-x:auto;white-space:pre-wrap}
+
+/* BADGES */
+.badge{display:inline-block;font-family:'Inter',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.1em;padding:3px 8px;border-radius:var(--radius-sm);vertical-align:middle;margin-left:9px;text-transform:uppercase;border:1px solid transparent}
+.badge.in{background:var(--good-tint);color:var(--good);border-color:#cadfce}
+.badge.fuel{background:var(--ochre-tint);color:var(--ochre);border-color:#e7d6ad}
+.badge.warn{background:var(--warn-tint);color:var(--warn);border-color:#eccdc2}
+.badge.new{background:var(--teal-tint);color:var(--teal);border-color:#c8ddd9}
+
+/* BOX */
+.box{background:var(--paper-card);border:1px solid var(--rule);border-radius:var(--radius);padding:20px 24px;margin:0 0 16px}
+.box h3{margin-bottom:11px}
+.box ol,.box ul{margin-bottom:0}
+
+/* GALLERY */
+.gallery-deck{margin:0 0 30px}
+.gallery-deck h3{font-size:15px;margin-bottom:12px}
+.gallery-deck .deck-count{font-family:'Inter',sans-serif;font-size:11px;color:var(--ink-mute);font-weight:600;letter-spacing:.04em}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px}
+.gallery-grid a{display:block;border:1px solid var(--rule);border-radius:var(--radius-sm);overflow:hidden;background:#fff;text-decoration:none;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
+.gallery-grid a:hover{transform:translateY(-3px);border-color:var(--ochre);box-shadow:0 8px 22px rgba(34,31,25,.12)}
+.gallery-grid img{display:block;width:100%;height:auto}
+.gallery-grid .cap{font-family:'Inter',sans-serif;font-size:10.5px;color:var(--ink-mute);padding:5px 9px;border-top:1px solid var(--rule);letter-spacing:.03em}
+.worksheet{margin:4px 0 18px}
+.worksheet a{display:block;border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden;background:#fff;line-height:0}
+.worksheet a:hover{border-color:var(--ochre)}
+.worksheet img{display:block;width:100%;height:auto}
+.worksheet figcaption{font-family:'Inter',sans-serif;font-size:12px;color:var(--ink-mute);padding:8px 2px 0;line-height:1.45}
+
+/* mobile */
+#menu-btn{display:none}
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;top:0;left:0;width:82%;max-width:312px;transform:translateX(-100%);transition:transform .2s ease;z-index:50;box-shadow:0 12px 40px rgba(34,31,25,.2)}
+  .sidebar.open{transform:translateX(0)}
+  main{padding:66px 24px 110px}
+  h1{font-size:38px}
+  .cover{padding:38px 28px}
+  .cover h1{font-size:38px}
+  .cover-meta{grid-template-columns:1fr}
+  .cover-meta>div:nth-child(odd){padding-right:0}
+  #menu-btn{display:flex;position:fixed;top:13px;left:13px;z-index:60;background:var(--teal);color:var(--ivory);border:none;border-radius:8px;width:42px;height:42px;font-size:19px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(34,31,25,.18)}
+}
+@media print{.sidebar,#menu-btn{display:none}.app{grid-template-columns:1fr}main{max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<button id="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Menu">&#9776;</button>
+<div class="app">
+<nav class="sidebar">
+  <div class="brand">Financial Risk Analytics</div>
+  <div class="brand-rule"></div>
+  <div class="brand-sub">Final Exam Study Guide</div>
+
+  <h3>Start here</h3>
+  <a href="#home"><span class="num">0</span>Cover</a>
+  <a href="#howto"><span class="num">i</span>How to use this guide</a>
+  <a href="#plan"><span class="num">ii</span>Your study plan</a>
+  <a href="#rules"><span class="num">iii</span>Exam-day rules</a>
+
+  <h3>The predicted paper</h3>
+  <a href="#paper"><span class="num">P</span>Predicted final (3 hours)</a>
+  <a href="#paperA"><span class="num">A</span>Section A: MCQs</a>
+  <a href="#paperB"><span class="num">B</span>Section B: Numeric</a>
+  <a href="#paperC"><span class="num">C</span>Section C: Long</a>
+
+  <h3>Topics</h3>
+  <a href="#risk-return"><span class="num">1</span>Portfolio Risk and Return</a>
+  <a href="#oprisk"><span class="num">2</span>Operational Risk</a>
+  <a href="#forwards"><span class="num">3</span>Forwards, Futures, Hedging</a>
+  <a href="#options"><span class="num">4</span>Options and Strategies</a>
+  <a href="#bsm"><span class="num">5</span>Black-Scholes and Greeks</a>
+  <a href="#swaps"><span class="num">6</span>Swaps</a>
+
+  <h3>Reference</h3>
+  <a href="#formularef"><span class="num">F</span>Formula reference</a>
+  <a href="#gallery"><span class="num">G</span>Diagram gallery</a>
+  <a href="#cheatsheet"><span class="num">C</span>One-page cheatsheet</a>
+</nav>
+<main>
+
+<section id="home">
+  <div class="cover">
+    <div class="eyebrow">Final exam revision</div>
+    <h1>Financial Risk Analytics</h1>
+    <div class="cover-rule"></div>
+    <p class="cover-lead">A complete study guide for the 3-hour final: the predicted paper, every topic explained from scratch, every formula with a fully worked numeric example, and the diagrams from your slides.</p>
+    <dl class="cover-meta">
+      <div><dt>Exam</dt><dd>3 hours, comprehensive</dd></div>
+      <div><dt>Course</dt><dd>AF4012</dd></div>
+      <div><dt>Built on</dt><dd>Hull, Options Futures and Other Derivatives</dd></div>
+      <div><dt>From</dt><dd>10 decks, practice sets, formula sheet</dd></div>
+    </dl>
+  </div>
+  <div class="callout"><strong>How this guide was built.</strong> Every topic is grounded in your own course material: the lecture decks (portfolio risk, operational risk, forwards and futures, options, strategies, Black-Scholes and Greeks, swaps), the Week 11 options question set, the Sessional II practice questions, and the derivatives formula sheet. Every numeric answer is worked step by step.</div>
+  <div class="callout warn"><strong>This is a calculation exam.</strong> The practice questions and Sessional II are pure Hull-style problems: compute gains and losses, prices, and hedge ratios; state profit and exercise conditions; draw payoff diagrams; build option-strategy profit tables. So this guide leads with worked numeric examples, not just theory. Bring a calculator that does \(e^x\) and \(\ln\).</div>
+</section>
+
+<section id="howto">
+  <div class="eyebrow">Orientation</div>
+  <h2>How to use this guide</h2>
+  <div class="concept">
+    <h3>Read in three passes</h3>
+    <ul>
+      <li><strong>Pass 1, the predicted paper.</strong> Start at <a href="#paper">The Predicted Final</a>. It is the highest-yield page: the question types most likely to appear, with worked answers and pointers to the full method.</li>
+      <li><strong>Pass 2, the topic sections.</strong> Each topic explains the idea from scratch, shows every formula, works numeric examples, and ends with its own question bank. Do not skip the <em>Exam trap</em> callouts.</li>
+      <li><strong>Pass 3, the formula reference and cheatsheet.</strong> Drill the formulas until you can apply each one cold. Re-derive the worked examples with the solution hidden.</li>
+    </ul>
+  </div>
+  <div class="callout"><strong>Legend.</strong> Ochre-bordered panels are formulas. Gold boxes are worked numeric problems. Dark boxes show step-by-step arithmetic. Green boxes are MCQ answer keys. <span class="badge in">WEEK n</span> tags map each section to your syllabus.</div>
+</section>
+
+<section id="plan">
+  <div class="eyebrow">Triage</div>
+  <h2>Your study plan</h2>
+  <div class="box">
+    <h3>If you have 4 to 6 hours left</h3>
+    <ol>
+      <li><strong>The formula sheet, cold.</strong> Continuous compounding conversion, forward price \(F_0=S_0e^{rT}\), optimal hedge ratio \(h^*=\rho\sigma_S/\sigma_F\), put-call parity \(c+Ke^{-rT}=p+S_0\). Know what each symbol is.</li>
+      <li><strong>Option payoff and profit diagrams</strong> for all four positions, plus the strategies (bull/bear spread, butterfly, straddle, strangle). Practice building the profit table.</li>
+      <li><strong>The core numeric drills:</strong> continuous compounding conversion, forward arbitrage, hedge ratio and number of contracts, PCP pricing, call lower bound, one full Black-Scholes price.</li>
+      <li><strong>The Predicted Paper</strong> Sections A, B, and C end to end.</li>
+    </ol>
+  </div>
+  <div class="box">
+    <h3>If you have a full day</h3>
+    <p>Do the above, then work every topic section and attempt each question bank with the answers hidden. Give extra time to <strong>option strategies</strong> (the profit tables and loss ranges), <strong>hedging</strong> (basis risk, optimal contracts, beta adjustment), and the <strong>Black-Scholes</strong> calculation. Re-read the conceptual topics: <strong>portfolio risk and return</strong> and the <strong>operational risk framework</strong>.</p>
+  </div>
+  <div class="box">
+    <h3>If you have a week</h3>
+    <p>Build speed and accuracy: re-derive every worked example from a blank page, time yourself on the strategy tables, and rehearse stating profit and exercise conditions in one clean sentence. Memorise the Greeks table and the d1/d2 formula.</p>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="eyebrow">Tactics</div>
+  <h2>Exam-day rules that win marks</h2>
+  <div class="concept">
+    <ul>
+      <li><strong>Budget the 3 hours by marks.</strong> Roughly one minute per mark, and reserve 20 minutes to recheck the arithmetic on every numeric answer.</li>
+      <li><strong>Write the formula first, then substitute, then compute.</strong> The formula on the page earns marks even if the number slips. State units (per pound, per share, per annum).</li>
+      <li><strong>For option questions, always give three things:</strong> the profit condition, the exercise condition, and a labelled payoff or profit diagram with the breakeven marked.</li>
+      <li><strong>Build a profit table for every strategy question.</strong> Columns for stock-price ranges, payoff of each leg, total payoff, then profit (payoff minus net premium). The loss range falls straight out of it.</li>
+      <li><strong>Watch the time on rates.</strong> Convert per-annum rates and partial years correctly, and use continuous compounding \(e^{-rT}\) when the question or formula sheet uses it.</li>
+      <li><strong>Name the concept.</strong> "Basis risk", "comparative advantage", "delta-neutral", "systematic risk", "put-call parity". Naming shows mastery.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="paper">
+  <div class="eyebrow">Highest yield</div>
+  <h2>The Predicted Final Paper <span class="badge new">3 hours</span></h2>
+  <div class="callout"><strong>How the format is predicted.</strong> Sessional II was a set of Hull end-of-chapter problems (write a put and state the commitment, speculation stock-vs-option, profit/exercise conditions plus diagram, optimal hedge ratio, continuous compounding conversion, bull and bear and butterfly spreads). The Week 11 deck adds put-call parity pricing, lower bounds, straddles and strangles. A 3-hour final scales this up across the whole syllabus. The most defensible structure is three parts: <strong>Section A</strong> objective and short concept (about 20 marks), <strong>Section B</strong> numeric problems (about 40 marks), and <strong>Section C</strong> longer strategy, hedging, and swaps questions (about 40 marks). The items below are the highest-probability questions, each with a worked answer and a pointer to the full method.</div>
+
+  <h2 id="paperA">Section A: The 12 most likely objective and short questions</h2>
+  <div class="mcq"><p class="stem">1. The party with a SHORT position in an option (the writer) holds:</p><ol class="opts" type="A"><li>The right to buy</li><li>The right to sell</li><li>An obligation if the holder exercises</li><li>No position</li></ol><p class="ans">Answer: C. The long holds the right; the short (writer) has the obligation to deliver or take delivery if the holder exercises.</p></div>
+  <div class="mcq"><p class="stem">2. The optimal hedge ratio is:</p><ol class="opts" type="A"><li>\(\sigma_S/\sigma_F\)</li><li>\(\rho\,\sigma_S/\sigma_F\)</li><li>\(\rho\,\sigma_F/\sigma_S\)</li><li>\(\rho\,\sigma_S\sigma_F\)</li></ol><p class="ans">Answer: B. \(h^*=\rho\,\sigma_S/\sigma_F\), the correlation times the ratio of the spot to futures standard deviations.</p></div>
+  <div class="mcq"><p class="stem">3. The forward price of a non-dividend, non-storage asset is:</p><ol class="opts" type="A"><li>\(S_0(1+r)^T\)</li><li>\(S_0 e^{rT}\)</li><li>\(S_0 e^{-rT}\)</li><li>\(S_0 e^{(r-q)T}\)</li></ol><p class="ans">Answer: B. \(F_0=S_0 e^{rT}\). With a yield q it becomes \(S_0 e^{(r-q)T}\).</p></div>
+  <div class="mcq"><p class="stem">4. Put-call parity (European, no dividends) states:</p><ol class="opts" type="A"><li>\(c+S_0=p+Ke^{-rT}\)</li><li>\(c+Ke^{-rT}=p+S_0\)</li><li>\(c-p=K-S_0\)</li><li>\(c+p=S_0+Ke^{-rT}\)</li></ol><p class="ans">Answer: B. \(c+Ke^{-rT}=p+S_0\). It links the call, put, stock, and the present value of the strike.</p></div>
+  <div class="mcq"><p class="stem">5. A bull spread using calls is created by:</p><ol class="opts" type="A"><li>Buying a high-strike call, selling a low-strike call</li><li>Buying a low-strike call, selling a high-strike call</li><li>Buying two calls and selling one</li><li>Buying a call and a put</li></ol><p class="ans">Answer: B. Buy the cheaper protection at the low strike, sell the high strike to fund it. You profit when the price rises.</p></div>
+  <div class="mcq"><p class="stem">6. Which Greek measures an option's sensitivity to volatility?</p><ol class="opts" type="A"><li>Delta</li><li>Gamma</li><li>Vega</li><li>Theta</li></ol><p class="ans">Answer: C. Vega is the change in option value per unit change in volatility. Delta is sensitivity to the underlying, theta to time, gamma to delta.</p></div>
+  <div class="mcq"><p class="stem">7. Diversification reduces portfolio risk the most when the two assets' returns are:</p><ol class="opts" type="A"><li>Perfectly positively correlated</li><li>Uncorrelated</li><li>Perfectly negatively correlated</li><li>Equally weighted</li></ol><p class="ans">Answer: C. The lower (more negative) the correlation, the greater the risk reduction. At \(\rho=-1\) risk can be driven toward zero.</p></div>
+  <div class="mcq"><p class="stem">8. In a plain vanilla interest rate swap, the counterparties exchange:</p><ol class="opts" type="A"><li>The notional principal up front</li><li>Fixed-rate for floating-rate interest on a notional</li><li>Two currencies</li><li>Shares for cash</li></ol><p class="ans">Answer: B. One pays fixed and receives floating (the other reverse), computed on a notional that is usually not exchanged.</p></div>
+  <div class="mcq"><p class="stem">9. With more frequent compounding of the same quoted rate, the equivalent annual return:</p><ol class="opts" type="A"><li>Falls</li><li>Stays the same</li><li>Rises, approaching the continuous case</li><li>Becomes negative</li></ol><p class="ans">Answer: C. More frequent compounding gives a higher effective return; continuous compounding is the limit.</p></div>
+  <div class="mcq"><p class="stem">10. Under the Basel definition, operational risk:</p><ol class="opts" type="A"><li>Includes strategic and reputational risk</li><li>Is the risk of loss from inadequate or failed internal processes, people, and systems, or external events; it includes legal risk but excludes strategic and reputational risk</li><li>Is the same as market risk</li><li>Cannot be measured</li></ol><p class="ans">Answer: B. The standard definition. It explicitly includes legal risk and excludes strategic and reputational risk.</p></div>
+  <div class="mcq"><p class="stem">11. An American option, versus a European option on the same asset, same strike and expiry, is worth:</p><ol class="opts" type="A"><li>Always less</li><li>The same</li><li>At least as much</li><li>Unrelated</li></ol><p class="ans">Answer: C. The American holder has all the European rights plus early exercise, so it can never be worth less.</p></div>
+  <div class="mcq"><p class="stem">12. Basis is defined as:</p><ol class="opts" type="A"><li>Futures price minus strike</li><li>Spot price of the asset minus the futures price</li><li>The margin balance</li><li>The premium</li></ol><p class="ans">Answer: B. Basis = spot minus futures. Basis risk is the uncertainty in the basis when the hedge is closed out.</p></div>
+
+  <h2 id="paperB">Section B: The 6 most likely numeric problems</h2>
+  <div class="scenario"><div class="sc-q"><strong>B1. Continuous compounding conversion.</strong> A bank quotes 7% per annum with quarterly compounding. Find the equivalent (a) continuously compounded and (b) annually compounded rate.</div><div class="sc-a"><strong>Worked answer.</strong> (a) \(R_c = 4\ln(1+0.07/4) = 4\ln(1.0175) = 6.94\%\). (b) annual \(= (1.0175)^4 - 1 = 7.19\%\). Full method in <a href="#forwards">Forwards, Futures, Hedging</a>.</div></div>
+  <div class="scenario"><div class="sc-q"><strong>B2. Forward price and arbitrage.</strong> Gold spot is $1,200, the 1-year forward is $1,300, money can be borrowed at 3%, storage and income are zero. Is there an arbitrage?</div><div class="sc-a"><strong>Worked answer.</strong> Fair forward \(F_0 = 1200\,e^{0.03} = 1{,}236.55\). The quoted 1,300 is too high, so sell the forward, borrow $1,200 and buy gold now, deliver in a year. Arbitrage profit is about 1,300 minus 1,236.55 = $63.45 per ounce. See <a href="#forwards">Forwards</a>.</div></div>
+  <div class="scenario"><div class="sc-q"><strong>B3. Optimal hedge ratio.</strong> The standard deviation of quarterly spot changes is $0.72, of futures changes is $0.90, correlation 0.75. Find the optimal hedge ratio and explain it.</div><div class="sc-a"><strong>Worked answer.</strong> \(h^* = \rho\,\sigma_S/\sigma_F = 0.75\times 0.72/0.90 = 0.60\). The hedger should take a futures position equal to 60% of the exposure. See <a href="#forwards">Hedging</a>.</div></div>
+  <div class="scenario"><div class="sc-q"><strong>B4. Pricing a put with put-call parity.</strong> A non-dividend stock is $19, a 3-month European call with strike $20 costs $1, the risk-free rate is 4%. Find the 3-month European put with strike $20.</div><div class="sc-a"><strong>Worked answer.</strong> From \(c+Ke^{-rT}=p+S_0\): \(p = c + Ke^{-rT} - S_0 = 1 + 20e^{-0.04\times0.25} - 19 = 1.80\). See <a href="#options">Options and Strategies</a>.</div></div>
+  <div class="scenario"><div class="sc-q"><strong>B5. Lower bound for a call.</strong> A 4-month European call on a non-dividend stock, spot $28, strike $25, rate 8%. What is the lower bound?</div><div class="sc-a"><strong>Worked answer.</strong> \(c \ge S_0 - Ke^{-rT} = 28 - 25e^{-0.08\times4/12} = 28 - 24.34 = 3.66\). See <a href="#options">Options</a>.</div></div>
+  <div class="scenario"><div class="sc-q"><strong>B6. Black-Scholes call price.</strong> S0 = 42, K = 40, r = 10%, volatility 20%, T = 0.5. Find the European call price.</div><div class="sc-a"><strong>Worked answer.</strong> \(d_1 = 0.769\), \(d_2 = 0.628\), \(N(d_1)=0.779\), \(N(d_2)=0.735\); \(c = 42(0.779) - 40e^{-0.05}(0.735) = 4.76\). Full step-by-step in <a href="#bsm">Black-Scholes and Greeks</a>.</div></div>
+
+  <h2 id="paperC">Section C: The 4 most likely long questions</h2>
+  <div class="scenario"><div class="sc-q"><strong>C1. Butterfly spread (build, table, loss range).</strong> Calls with strikes 15, 17.5, 20 cost $4, $2, $0.50. Create a butterfly and tabulate the profit. For what prices is there a loss?</div><div class="sc-a"><strong>Worked answer.</strong> Buy the 15 and 20 calls, sell two 17.5 calls. Net cost = (4 + 0.50) minus 2x2 = $0.50. Maximum profit 2.00 at S = 17.5; loss (the $0.50 cost) when S is below 15.50 or above 19.50. Full profit table in <a href="#options">Options and Strategies</a>.</div></div>
+  <div class="scenario"><div class="sc-q"><strong>C2. Straddle (build, table, loss range).</strong> A call and a put with strike $60 cost $6 and $4. Construct the straddle profit table and find the loss range.</div><div class="sc-a"><strong>Worked answer.</strong> Buy both; net premium $10. Profit = |S minus 60| minus 10. Breakevens at $50 and $70, so the straddle loses money for stock prices between $50 and $70 and profits outside that band. Table in <a href="#options">Options</a>.</div></div>
+  <div class="scenario"><div class="sc-q"><strong>C3. Swap comparative advantage.</strong> Two firms face different fixed and floating borrowing rates. Show how an interest rate swap lets both borrow more cheaply, and how the total gain is split.</div><div class="sc-a"><strong>Worked answer.</strong> Total gain = (difference in fixed rates) minus (difference in floating rates). Each firm borrows where it has comparative advantage, then swaps. The gain is shared (often equally, less the bank's spread). Full worked split in <a href="#swaps">Swaps</a>.</div></div>
+  <div class="scenario"><div class="sc-q"><strong>C4. Operational risk framework (concept).</strong> Explain the operational risk management framework and how operational, technology, and systemic risk differ from market and credit risk, with fintech examples.</div><div class="sc-a"><strong>Worked answer.</strong> Identify, assess, measure, control, monitor. Operational risk is loss from failed people, processes, systems, or external events; technology risk is its IT and cyber slice; systemic risk is contagion across the system. Unlike market and credit risk, operational risk is not taken deliberately for return. See <a href="#oprisk">Operational Risk</a>.</div></div>
+</section>

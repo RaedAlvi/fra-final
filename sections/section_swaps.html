@@ -1,0 +1,382 @@
+<section><h2 id="swaps">Swaps <span class="badge in">WEEK 13</span></h2>
+
+<p class="concept"><b>How to read this section.</b> A swap is the simplest of the big derivatives once you see it as just a stream of agreed exchanges of money. We build it from zero: what a swap is and what the notional principal means, the plain vanilla interest rate swap and a full cash flow table, why swaps exist (the comparative advantage argument, worked with numbers), the bank in the middle and its bid offer spread, two ways to value a swap (bond pair, or a bundle of forwards), and finally a quick look at currency swaps. In the 3 hour paper the marks are in two places: the comparative advantage table (who borrows what, how the gain is split) and the cash flow or valuation arithmetic. Copy the step layout in the <code>calc</code> boxes exactly: write the rule, substitute the numbers, then evaluate. Money is written as plain dollars (for example $40), never as a math delimiter.</p>
+
+<!-- ============================================================ -->
+<!-- 1. WHAT A SWAP IS -->
+<!-- ============================================================ -->
+<h3 id="swap-what">1. What a swap is</h3>
+
+<p class="concept">A <b>swap</b> is an <b>over the counter (OTC)</b> agreement between two companies to <b>exchange cash flows</b> at specified future dates according to an agreed formula. It is private (not exchange traded), customised to the two parties, and typically arranged through a bank. A forward contract is a single exchange on one future date; a swap is the natural extension, a <i>series</i> of exchanges on many future dates. That is why Hull calls a swap "a convenient way of packaging forward contracts."</p>
+
+<p>The size of a swap is set by its <b>notional principal</b> (the face amount the interest payments are calculated on). The word <b>notional</b> is important: in an <b>interest rate swap the principal is never exchanged</b>, it is only used as the number you multiply the rates by to get the interest payments. (In a currency swap, covered at the end, the principal <i>is</i> exchanged, because the two principals are in different currencies.)</p>
+
+<p class="callout"><b>The vocabulary you must own.</b> <b>Fixed rate</b> = a rate agreed today that never changes over the life of the swap (for example 3% per annum). <b>Floating rate</b> = a market reference rate that is reset each period (today usually <b>SOFR</b>, the Secured Overnight Financing Rate; in older problems <b>LIBOR</b>). <b>Notional principal</b> = the amount the rates are applied to. <b>Tenor</b> = the total life of the swap (for example 2 or 5 years). <b>Reset / settlement dates</b> = the dates on which payments are exchanged (for example every 3 months).</p>
+
+<!-- ============================================================ -->
+<!-- 2. PLAIN VANILLA INTEREST RATE SWAP -->
+<!-- ============================================================ -->
+<h3 id="swap-vanilla">2. The plain vanilla interest rate swap</h3>
+
+<p class="concept">A <b>plain vanilla interest rate swap</b> is the standard, simplest swap. On the same notional and on each settlement date:</p>
+<ul>
+<li>One party (the <b>fixed rate payer</b>) <b>pays a fixed rate</b> and <b>receives the floating rate</b>.</li>
+<li>The other party (the <b>floating rate payer</b>) does the reverse: <b>pays floating</b> and <b>receives fixed</b>.</li>
+</ul>
+<p>The two interest amounts are computed on the same notional, so in practice only the <b>net difference</b> changes hands. If the period is a fraction \(\tau\) of a year (for example a quarter is \(\tau=0.25\)), the payment a party makes or receives on notional \(L\) is:</p>
+
+<div class="formula">
+\[ \text{Fixed payment} = L \times r_{\text{fix}} \times \tau \qquad\qquad \text{Floating payment} = L \times r_{\text{flt}} \times \tau \]
+\[ \text{Net to the fixed payer} = L \times (r_{\text{flt}} - r_{\text{fix}}) \times \tau \]
+</div>
+<p>where \(L\) is the notional principal, \(r_{\text{fix}}\) is the fixed rate per annum, \(r_{\text{flt}}\) is the floating rate per annum observed for that period, and \(\tau\) is the length of the period as a fraction of a year. A <b>positive</b> net means the fixed payer receives money; a <b>negative</b> net means the fixed payer pays. (Hull's Table 7.1 ignores day count conventions, so we take \(\tau\) as a clean fraction.)</p>
+
+<p class="callout"><b>Who wins each period?</b> The fixed payer is betting that floating rates rise. If the floating rate ends up <i>above</i> the fixed rate, the fixed payer receives the difference (good for them). If floating ends up <i>below</i> fixed, the fixed payer pays the difference. The floating payer is the mirror image. Over the whole life nobody knows in advance who comes out ahead, which is exactly why the swap is worth zero at the start.</p>
+
+<!-- WORKED EXAMPLE 1: APPLE / CITI OIS CASH FLOWS -->
+<div class="qa">
+<p><b>Worked Example 1. Plain vanilla swap cash flows (Hull Table 7.1).</b> On 8 March 2022 Apple agrees to <b>receive 3 month SOFR</b> and <b>pay a fixed 3% per annum</b>, settled every 3 months for 2 years, on a notional of $100 million. So Apple is the floating receiver / fixed payer. The fixed leg each quarter is the same; the floating leg changes with the observed SOFR. Find the net cash flow to Apple for the SOFR path below.</p>
+
+<pre class="calc">
+Notional L = $100,000,000 ;  period tau = 3/12 = 0.25 (a quarter)
+Fixed rate r_fix = 3% per annum.
+
+Fixed paid each quarter (always the same):
+    = L * r_fix * tau
+    = 100,000,000 * 0.03 * 0.25
+    = $750,000   (= 750 in '000s, every period)
+
+Floating received each quarter = L * SOFR * 0.25.  Example for the first date:
+    SOFR = 2.20%  ->  100,000,000 * 0.0220 * 0.25 = $550,000   (= 550 in '000s)
+
+Net to Apple = Floating received - Fixed paid  (all figures in $'000s):
+
+  Date           SOFR(%)   Float recd   Fixed paid    Net
+  Jun 8, 2022     2.20        550          750        -200
+  Sep 8, 2022     2.60        650          750        -100
+  Dec 8, 2022     2.80        700          750         -50
+  Mar 8, 2023     3.10        775          750         +25
+  Jun 8, 2023     3.30        825          750         +75
+  Sep 8, 2023     3.40        850          750        +100
+  Dec 8, 2023     3.60        900          750        +150
+  Mar 8, 2024     3.80        950          750        +200
+
+Read one row to be sure (Sep 8, 2022, SOFR 2.60%):
+    Float = 100,000,000 * 0.0260 * 0.25 = 650,000  -> 650
+    Fixed = 750  ->  Net = 650 - 750 = -100  (Apple pays 100)
+</pre>
+<p><b>Answer.</b> Early on, SOFR is below the 3% fixed rate, so Apple (the fixed payer) makes net payments (the minus signs). As SOFR climbs past 3%, the signs turn positive and Apple receives money. Only the small <b>net</b> amount changes hands each quarter; the $100 million notional is never exchanged. Apple has, in effect, locked in a 3% cost on $100m and given away the floating side.</p>
+</div>
+
+<p class="callout"><b>Typical uses (Hull).</b> A swap lets a firm <b>transform a liability or an asset</b> cheaply, without retiring old debt. <b>Liability</b>: a firm with a <i>floating rate</i> loan that fears rising rates can pay fixed and receive floating in a swap; the received floating cancels its loan's floating coupon, leaving it paying fixed (floating to fixed). The reverse swap turns fixed debt into floating. <b>Asset / investment</b>: the same logic flips a fixed coupon investment into a floating return, or vice versa. The point is to <b>change the nature of the cash flows</b>, not to move principal.</p>
+
+<!-- ============================================================ -->
+<!-- 3. WHY SWAPS EXIST: COMPARATIVE ADVANTAGE -->
+<!-- ============================================================ -->
+<h3 id="swap-compadv">3. Why swaps exist: the comparative advantage argument</h3>
+
+<p class="concept">Companies enter swaps to (1) <b>manage interest rate risk</b> (convert fixed to floating or back), (2) <b>match assets and liabilities</b>, and above all (3) <b>lower borrowing costs by exploiting comparative advantage</b>. The comparative advantage story is the classic exam question, so we work it from scratch.</p>
+
+<p>The idea is borrowed from trade theory. Two firms face <i>different</i> borrowing rates in the fixed market and the floating market. One firm may be cheaper to borrow in <i>both</i> markets (an <b>absolute</b> advantage), but the gap between the two firms is <b>bigger in one market than the other</b> (a <b>comparative</b> advantage). The trick:</p>
+<ul>
+<li>Each firm <b>borrows in the market where its relative advantage is largest</b>, even if that is not the type of loan it actually wants.</li>
+<li>They then <b>swap</b> the payments so each ends up with the kind of loan it wanted, at a lower net cost than borrowing that type directly.</li>
+</ul>
+
+<p>The total saving available to be shared is the <b>difference of the differences</b>:</p>
+<div class="formula">
+\[ \text{Total gain} \;=\; \big|\,d_{\text{fixed}} - d_{\text{floating}}\,\big| \]
+</div>
+<p>where \(d_{\text{fixed}}\) is the difference between the two firms' fixed rates and \(d_{\text{floating}}\) is the difference between their floating rates. This total gain is split among the two firms and (if there is one) the bank in the middle.</p>
+
+<!-- WORKED EXAMPLE 2: COMPARATIVE ADVANTAGE (deck question) -->
+<div class="qa">
+<p><b>Worked Example 2. Design a comparative advantage swap (the deck's $20m question).</b> Companies A and B are each offered the following rates per annum on a $20 million, five year loan. <b>Company A wants a floating rate loan; Company B wants a fixed rate loan.</b> Design a swap that nets a bank, acting as intermediary, 0.1% per annum and that is equally attractive to both companies.</p>
+
+<table class="cmp">
+<thead><tr><th>Company</th><th>Fixed rate offered</th><th>Floating rate offered</th></tr></thead>
+<tbody>
+<tr><td>Company A</td><td>5.0%</td><td>SOFR + 0.1%</td></tr>
+<tr><td>Company B</td><td>6.4%</td><td>SOFR + 0.6%</td></tr>
+<tr><td><b>Difference (B minus A)</b></td><td><b>1.4%</b> &nbsp;(\(d_{\text{fixed}}\))</td><td><b>0.5%</b> &nbsp;(\(d_{\text{floating}}\))</td></tr>
+</tbody>
+</table>
+
+<pre class="calc">
+Step 1 - Who has the advantage where?
+    A is cheaper in BOTH markets (5.0 < 6.4 fixed; SOFR+0.1 < SOFR+0.6 floating).
+    But A's edge is BIGGER in fixed:
+        fixed edge  d_fixed    = 6.4 - 5.0 = 1.4%
+        floating edge d_float  = 0.6 - 0.1 = 0.5%
+    => A has the COMPARATIVE advantage in FIXED (1.4% > 0.5%).
+       B has the smaller DISADVANTAGE in FLOATING.
+
+Step 2 - Total gain available to split:
+    Total gain = | d_fixed - d_floating | = | 1.4 - 0.5 | = 0.9% per annum.
+
+Step 3 - Each firm borrows where its relative advantage lies (NOT what it wants):
+    A borrows FIXED at 5.0%        (A wanted floating, but borrows fixed)
+    B borrows FLOATING at SOFR+0.6% (B wanted fixed, but borrows floating)
+
+Step 4 - Split the 0.9% gain. Bank takes 0.1%, leaving 0.8% for the two firms,
+         i.e. 0.4% each (equally attractive).
+    A's direct floating cost would be SOFR+0.1%; with 0.4% saving A should end at
+        (SOFR + 0.1%) - 0.4% = SOFR - 0.3%.
+    B's direct fixed cost would be 6.4%; with 0.4% saving B should end at
+        6.4% - 0.4% = 6.0%.
+
+Step 5 - Set the swap legs through the bank so those targets are hit.
+    Bank pays A 5.3% fixed, receives SOFR from A.
+    Bank receives 5.4% fixed from B, pays B SOFR.
+
+    Company A net cost:
+        pays 5.0% to outside lender
+        pays SOFR to bank
+        receives 5.3% from bank
+        = 5.0% - 5.3% + SOFR = SOFR - 0.3%   (target hit)
+
+    Company B net cost:
+        pays SOFR + 0.6% to outside lender
+        pays 5.4% to bank
+        receives SOFR from bank
+        = (SOFR + 0.6%) - SOFR + 5.4% = 6.0%  (target hit)
+
+    Bank net:
+        receives 5.4% from B, pays 5.3% to A  -> +0.1% on the fixed leg
+        receives SOFR from A, pays SOFR to B   ->  0 on the floating leg
+        = +0.1% per annum   (target hit)
+</pre>
+<p><b>Answer.</b> A borrows fixed at 5.0% and B borrows floating at SOFR + 0.6%. Through the bank, A ends paying <b>SOFR minus 0.3%</b> (its wanted floating loan, 0.4% cheaper than the SOFR + 0.1% it was quoted) and B ends paying <b>6.0% fixed</b> (its wanted fixed loan, 0.4% cheaper than the 6.4% it was quoted). The bank keeps <b>0.1%</b>. The three pieces 0.4% + 0.4% + 0.1% add up to the <b>0.9%</b> total gain. In dollars, each firm's 0.4% saving on $20 million is \(0.004\times 20{,}000{,}000\), that is $80,000 per year, and the bank earns \(0.001\times 20{,}000{,}000\), that is $20,000 per year.</p>
+</div>
+
+<p class="callout warn"><b>Two traps in comparative advantage problems.</b> (1) Each firm borrows in the market of its <i>comparative</i> advantage, which is often <b>not</b> the loan it actually wants. A wants floating but borrows <i>fixed</i>; B wants fixed but borrows <i>floating</i>. (2) The total gain is the <b>difference of the two differences</b>, \(|d_{\text{fixed}} - d_{\text{floating}}|\), not just one rate gap. If the problem says "equally attractive," give the two firms the <i>same</i> saving after the bank takes its cut.</p>
+
+<p class="callout"><b>The catch (why the free lunch is not quite free).</b> The comparative advantage argument quietly assumes the quoted rates stay fixed for five years. In reality the floating rate is reset and re priced for credit each period, while the fixed rate is locked. So part of B's apparent gain is compensation for taking on credit / rollover risk on the floating side. Hull notes this is why the comparative advantage seems to persist; it is partly an illusion created by comparing a locked fixed rate with a repeatedly re set floating rate.</p>
+
+<!-- ============================================================ -->
+<!-- 4. THE FINANCIAL INTERMEDIARY AND THE BID OFFER SPREAD -->
+<!-- ============================================================ -->
+<h3 id="swap-bank">4. The financial intermediary and the bid offer spread</h3>
+
+<p class="concept">In practice the two firms usually do <b>not</b> deal with each other; each deals with a <b>bank (financial intermediary)</b> that stands in the middle. The bank does several jobs: it <b>structures</b> the swap, finds or warehouses the other side, <b>assumes the counterparty (default) risk</b> of each firm, ensures the cash flows match, and in return <b>earns a spread</b> between the rate it receives and the rate it pays.</p>
+
+<p>That spread is the <b>bid offer (bid ask) spread</b>. A swap dealer quotes two fixed rates against floating:</p>
+<ul>
+<li>The <b>bid</b> is the fixed rate the bank is willing to <b>pay</b> (it receives floating).</li>
+<li>The <b>offer (ask)</b> is the fixed rate the bank wants to <b>receive</b> (it pays floating).</li>
+</ul>
+<p>The offer exceeds the bid; the gap is the bank's profit per period for taking on the risk and providing the service. In Worked Example 2 the bank paid <b>5.3%</b> (bid) to A and received <b>5.4%</b> (offer) from B, a 0.1% spread, which on $20 million is $20,000 a year.</p>
+
+<div class="formula">
+\[ \text{Bank's spread} \;=\; r_{\text{offer}} - r_{\text{bid}} \;=\; 5.4\% - 5.3\% \;=\; 0.1\% \text{ per annum} \]
+</div>
+<p>where \(r_{\text{offer}}\) is the fixed rate the bank receives and \(r_{\text{bid}}\) is the fixed rate the bank pays. Note the bank's floating legs cancel (it receives SOFR from one side and pays SOFR to the other), so its profit comes entirely from the fixed leg spread. Because each firm faces only the bank, neither even needs to know who the other counterparty is.</p>
+
+<!-- ============================================================ -->
+<!-- 5. VALUATION OF AN INTEREST RATE SWAP -->
+<!-- ============================================================ -->
+<h3 id="swap-value">5. Valuing an interest rate swap</h3>
+
+<p class="concept">At the moment a swap is signed it is <b>worth zero</b> to both sides (the fixed rate is chosen precisely so neither side has to pay the other to enter). After that, as floating rates move, the swap takes on a positive value for one side and an equal negative value for the other. There are two standard ways to value it, and they always agree.</p>
+
+<p><b>Method A. As the difference between two bonds.</b> Hold the swap from the point of view of the party that <b>receives fixed and pays floating</b>. The fixed leg is exactly the cash flow of a <b>fixed rate bond</b> \(B_{\text{fix}}\) with the same notional and coupon. The floating leg is exactly the cash flow of a <b>floating rate bond</b> \(B_{\text{flt}}\) with the same notional. So the swap value to the receive fixed party is:</p>
+
+<div class="formula">
+\[ V_{\text{swap}} \;=\; B_{\text{fix}} - B_{\text{flt}} \]
+</div>
+<p>where \(B_{\text{fix}}\) is today's value of a bond paying the swap's fixed coupon and returning the notional at maturity, and \(B_{\text{flt}}\) is today's value of a floating rate bond on the same notional. To the <b>pay fixed</b> party the sign flips: \(V = B_{\text{flt}} - B_{\text{fix}}\). A key shortcut: <b>immediately after a reset date a floating rate bond is worth exactly its notional</b>, \(B_{\text{flt}} = L\), because its coupon was just set to the market rate. So right after a reset, \(V_{\text{swap}} = B_{\text{fix}} - L\) for the receive fixed party.</p>
+
+<p><b>Method B. As a portfolio of forward rate agreements (FRAs).</b> Each future exchange of fixed for floating is just one <b>forward rate agreement</b>: an agreement to exchange a fixed rate for the (currently unknown) floating rate on one future date. The market's current forward rates tell you the rate it expects for each period. So you value each exchange as an FRA (using the forward rate as the assumed future floating rate) and add up the discounted values:</p>
+
+<div class="formula">
+\[ V_{\text{swap}} \;=\; \sum_{i=1}^{n} L\,\big(f_i - r_{\text{fix}}\big)\,\tau\; e^{-r_i t_i} \]
+</div>
+<p>where the sum runs over the \(n\) remaining exchange dates, \(f_i\) is the forward floating rate for period \(i\), \(r_{\text{fix}}\) is the swap's fixed rate, \(\tau\) is the period length as a fraction of a year, \(L\) is the notional, \(r_i\) is the continuously compounded discount rate for time \(t_i\), and \(t_i\) is the time (years) to the \(i\)-th exchange. (This is written from the receive floating, pay fixed side, so each term is floating minus fixed.) Method B restates Hull's slide: a swap is a package of forwards, so at inception its total value is zero even though individual forwards inside it are positive or negative.</p>
+
+<!-- WORKED EXAMPLE 3: VALUATION VIA BONDS -->
+<div class="qa">
+<p><b>Worked Example 3. Value a swap as the difference of two bonds.</b> A bank has agreed to <b>pay 6 month floating and receive 8% per annum fixed</b> (compounded semiannually) on a notional of $100 million. The swap has 1.25 years left, so payments are due in 0.25, 0.75 and 1.25 years. The continuously compounded discount rates for those maturities are 10%, 10.5% and 11%. The floating payment due in 0.25 years was set at the last reset to 10.2% (semiannual). Value the swap to the bank (the receive fixed party).</p>
+
+<pre class="calc">
+The fixed bond pays a semiannual coupon of 8%/2 = 4% of 100m = $4m at each date,
+plus the $100m notional back at the final date (1.25 yrs). In $millions:
+
+  B_fix = 4 * e^(-0.10*0.25)
+        + 4 * e^(-0.105*0.75)
+        + 104 * e^(-0.11*1.25)
+        = 4 * 0.97531  +  4 * 0.92420  +  104 * 0.87167
+        = 3.9012       +  3.6968       +  90.6537
+        = 98.2517   ->  B_fix = $98.25 million
+
+The floating bond: right after the next payment a floating bond is worth par,
+so today it equals (notional + the already-set next coupon) discounted to now.
+Next floating coupon = (10.2%/2) of 100 = $5.1m, paid with par 100 at t=0.25:
+
+  B_flt = (100 + 5.1) * e^(-0.10*0.25)
+        = 105.1 * 0.97531
+        = 102.506   ->  B_flt = $102.51 million
+
+Swap value to the bank (receives fixed, pays floating):
+  V = B_fix - B_flt = 98.2517 - 102.506 = -4.2543
+    => V = -$4.25 million (approximately)
+</pre>
+<p><b>Answer.</b> The swap is worth about <b>negative $4.25 million</b> to the bank. It is a <i>liability</i> here because the bank receives only 8% fixed while the floating side it pays is currently higher (around 10%). To the counterparty on the other side the swap is worth <b>+$4.25 million</b>. (This is Hull's standard worked example; the FRA method in Method B gives the same number.)</p>
+</div>
+
+<div class="qa">
+<p><b>Worked Example 3b. A single exchange as one FRA (the building block).</b> One remaining exchange of a swap: notional $100 million, the swap fixed rate is 3% per annum, the forward floating rate for that 3 month period is 3.4% per annum, the exchange is 9 months away, and the 9 month discount rate is 3% continuous. Value this one exchange to the receive floating side.</p>
+<pre class="calc">
+Use one term of Method B:  L * (f - r_fix) * tau * e^(-r*t)
+   L = 100,000,000 ; f = 0.034 ; r_fix = 0.03 ; tau = 0.25 ; r = 0.03 ; t = 0.75
+
+Net cash flow expected at the exchange date:
+   = L * (f - r_fix) * tau
+   = 100,000,000 * (0.034 - 0.030) * 0.25
+   = 100,000,000 * 0.004 * 0.25
+   = $100,000   (the receive floating side expects to receive 100,000)
+
+Discount it back 9 months:
+   = 100,000 * e^(-0.03 * 0.75)
+   = 100,000 * e^(-0.0225)
+   = 100,000 * 0.977751
+   = $97,775
+</pre>
+<p><b>Answer.</b> That single exchange is worth about <b>$97,775</b> today to the receive floating party. A full swap value is just the sum of one such term per remaining date. This is why "a swap is a portfolio of FRAs."</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- 6. CURRENCY SWAPS -->
+<!-- ============================================================ -->
+<h3 id="swap-currency">6. Currency swaps (brief)</h3>
+
+<p class="concept">A <b>currency swap</b> exchanges principal <i>and</i> interest payments in <b>one currency</b> for principal and interest in <b>another currency</b>. The crucial difference from an interest rate swap is that the <b>principal IS exchanged</b>, both at the <b>start</b> and again at the <b>end</b> of the swap's life, because the two principals are denominated in different currencies and are genuinely needed by each party.</p>
+
+<p>Typical uses mirror the interest rate swap: convert a <b>liability</b> in one currency into a liability in another (a US firm with dollar debt that actually needs euros), or convert an <b>investment</b> in one currency into an investment in another. The comparative advantage logic carries over: a firm may borrow most cheaply in its home currency, then swap into the currency it really wants, ending cheaper than borrowing the foreign currency directly.</p>
+
+<p class="callout"><b>Interest rate swap vs currency swap, one line.</b> Interest rate swap: <b>same currency</b>, only net interest exchanged, <b>principal never moves</b>. Currency swap: <b>two currencies</b>, full interest exchanged in each, and <b>principal exchanged at both the beginning and the end</b>. A currency swap can be fixed for fixed, floating for floating, or fixed for floating across the two currencies.</p>
+
+<!-- ============================================================ -->
+<!-- LIKELY EXAM QUESTIONS -->
+<!-- ============================================================ -->
+<h3 id="swap-exam">Likely exam questions</h3>
+
+<p class="concept">A mix of MCQs (pick the letter, then read the rationale), conceptual long answers, and fresh numeric problems. Work the numerics on paper first. All use the notation above: \(L\) notional, \(r_{\text{fix}}\) fixed rate, \(r_{\text{flt}}\) floating rate, \(\tau\) period fraction.</p>
+
+<!-- MCQs -->
+<div class="mcq">
+<p><b>MCQ 1.</b> In a plain vanilla interest rate swap, the notional principal is:</p>
+<p>(A) exchanged at the start only&nbsp; (B) exchanged at the start and the end&nbsp; (C) never exchanged, used only to compute interest&nbsp; (D) paid to the bank as a fee</p>
+<p><b>Answer: C.</b> For an interest rate swap the principal is notional: it is only the base for the interest calculation and never changes hands. (B) describes a <i>currency</i> swap; (A) and (D) are simply wrong.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 2.</b> The party that <b>pays fixed and receives floating</b> in a swap benefits when:</p>
+<p>(A) floating rates fall below the fixed rate&nbsp; (B) floating rates rise above the fixed rate&nbsp; (C) the notional is exchanged&nbsp; (D) the bid offer spread widens</p>
+<p><b>Answer: B.</b> The fixed payer receives the floating rate; if floating climbs above the fixed rate the net flow turns in their favour (see the later rows of Worked Example 1). If floating falls (A) they lose.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 3.</b> Two firms have fixed rate difference 1.2% and floating rate difference 0.4%. The total gain available from a swap is:</p>
+<p>(A) 0.4%&nbsp; (B) 0.8%&nbsp; (C) 1.2%&nbsp; (D) 1.6%</p>
+<p><b>Answer: B.</b> Total gain \(=|d_{\text{fixed}}-d_{\text{floating}}|=|1.2-0.4|=0.8\%\). (D) wrongly adds the two; (A) and (C) take just one difference.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 4.</b> A swap can best be regarded as:</p>
+<p>(A) a single forward contract&nbsp; (B) a portfolio (package) of forward contracts&nbsp; (C) an option on interest rates&nbsp; (D) a margin account</p>
+<p><b>Answer: B.</b> Each exchange date is one forward rate agreement, so a swap is a bundle of forwards. At inception the bundle is worth zero even though individual forwards inside are positive or negative.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 5.</b> The bank acting as a swap intermediary earns its profit mainly from:</p>
+<p>(A) the exchange of principal&nbsp; (B) the floating legs, which do not cancel&nbsp; (C) the bid offer spread on the fixed legs&nbsp; (D) charging an upfront option premium</p>
+<p><b>Answer: C.</b> The bank pays one fixed rate (bid) and receives a higher fixed rate (offer); the difference is its spread. Its floating legs cancel, and no principal moves in an interest rate swap, so (A) and (B) are wrong.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 6.</b> Immediately after a reset date, the floating rate bond embedded in a swap is worth:</p>
+<p>(A) zero&nbsp; (B) its notional (par)&nbsp; (C) the fixed bond value&nbsp; (D) the bid offer spread</p>
+<p><b>Answer: B.</b> A floating rate bond's coupon is reset to the current market rate, so right after a reset it is priced at par (its notional). This is the shortcut that makes \(V_{\text{swap}}=B_{\text{fix}}-L\) right after a reset.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 7.</b> The key difference between a currency swap and an interest rate swap is that in a currency swap:</p>
+<p>(A) no interest is exchanged&nbsp; (B) the principal is exchanged at the start and the end&nbsp; (C) there is no bank involved&nbsp; (D) the rate is always fixed for fixed</p>
+<p><b>Answer: B.</b> Because the two principals are in different currencies, they are genuinely exchanged at the beginning and the end. Interest is exchanged in both currencies, and a currency swap can be fixed for fixed, floating for floating, or mixed, so (A) and (D) are false.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 8.</b> A firm has a <b>floating rate</b> loan and fears rates will rise. To lock in a fixed cost using a swap it should:</p>
+<p>(A) pay floating, receive fixed&nbsp; (B) pay fixed, receive floating&nbsp; (C) exchange the principal&nbsp; (D) buy the floating bond</p>
+<p><b>Answer: B.</b> Entering a swap to <b>pay fixed and receive floating</b> means the received floating cancels the loan's floating coupon, leaving the firm paying a known fixed rate (floating to fixed transformation).</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 9.</b> At the moment a plain vanilla swap is initiated, its value to each party is:</p>
+<p>(A) positive&nbsp; (B) negative&nbsp; (C) zero&nbsp; (D) equal to the notional</p>
+<p><b>Answer: C.</b> The fixed rate is set so neither side pays the other to enter, so the swap is worth zero at inception. It only acquires value (positive to one side, negative to the other) as rates move afterwards.</p>
+</div>
+
+<div class="mcq">
+<p><b>MCQ 10.</b> A 2 year quarterly swap has notional $50 million and fixed rate 4%. The fixed payment each quarter is:</p>
+<p>(A) $2,000,000&nbsp; (B) $1,000,000&nbsp; (C) $500,000&nbsp; (D) $200,000</p>
+<p><b>Answer: C.</b> \(L\,r_{\text{fix}}\,\tau = 50{,}000{,}000\times 0.04\times 0.25 = 500{,}000\), that is $500,000. (A) is the full annual amount on $50m at 4% (forgetting that a quarter is a quarter of the year); (B) is off by a further factor.</p>
+</div>
+
+<!-- CONCEPTUAL LONG ANSWERS -->
+<div class="scenario">
+<p class="sc-q"><b>Long Answer 1.</b> Explain the comparative advantage argument for interest rate swaps. Why do two firms both end up better off, and what is the hidden catch?</p>
+<p class="sc-a"><b>Model answer.</b> Two firms face different rates in the fixed and floating markets. Even if one firm is cheaper in both markets (absolute advantage), the <i>gap</i> between the firms differs across the two markets, and that creates a comparative advantage: each firm is relatively most competitive in one market. The total saving available is the difference of the two differences, \(|d_{\text{fixed}}-d_{\text{floating}}|\). The plan: each firm <b>borrows in the market where its relative advantage is largest</b>, even though it may not be the loan it wants, then the two <b>swap payments</b> so each ends up with the desired type of loan at a lower net cost. For example A (comparative advantage in fixed) borrows fixed though it wants floating; B borrows floating though it wants fixed; through a bank A ends paying SOFR minus a margin and B ends paying a lower fixed rate, each saving part of the gain while the bank keeps a spread. <b>The catch:</b> the argument assumes the quoted rates persist for the whole life of the swap. In reality the floating rate is reset and re priced for credit every period, while the fixed rate is locked, so part of the apparent gain is really compensation for the credit / rollover risk the floating borrower bears. The free lunch is partly an illusion created by comparing a locked fixed rate to a repeatedly re set floating rate.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><b>Long Answer 2.</b> Describe the two methods of valuing an interest rate swap and explain why a newly issued swap is worth zero. What role does the bank play?</p>
+<p class="sc-a"><b>Model answer.</b> <b>Method A (two bonds):</b> from the receive fixed side, the fixed leg is identical to a fixed rate bond \(B_{\text{fix}}\) and the floating leg is identical to a floating rate bond \(B_{\text{flt}}\), so the swap value is \(V=B_{\text{fix}}-B_{\text{flt}}\) (signs flip for the pay fixed side). A useful shortcut: just after a reset date a floating rate bond is worth par, \(B_{\text{flt}}=L\), so \(V=B_{\text{fix}}-L\). <b>Method B (portfolio of FRAs):</b> each future exchange is a forward rate agreement; value each using the market forward rate as the assumed future floating rate, discount, and sum: \(V=\sum L(f_i-r_{\text{fix}})\tau e^{-r_i t_i}\). The two methods always give the same number. <b>Why zero at inception:</b> the fixed rate is chosen precisely so the present values of the two legs are equal, so neither party pays the other to enter; equivalently, the package of forwards nets to zero value even though individual forwards inside are positive or negative. <b>The bank:</b> it structures the deal, stands between the two firms as counterparty to each, absorbs default risk, matches the cash flows, and earns the bid offer spread on the fixed legs (its floating legs cancel). Neither firm needs to know the other's identity.</p>
+</div>
+
+<!-- WORKED NUMERIC PROBLEMS -->
+<div class="qa">
+<p><b>Numeric P1 (comparative advantage). Split a swap gain three ways.</b> X and Y can each borrow $10 million for 4 years. X is offered fixed 7.0% or floating SOFR + 0.3%. Y is offered fixed 8.2% or floating SOFR + 1.0%. X wants floating; Y wants fixed. Design a swap through a bank that keeps 0.2% per annum and splits the rest equally. State each party's final cost in dollars per year.</p>
+<pre class="calc">
+Step 1 - Differences:
+    d_fixed    = 8.2 - 7.0 = 1.2%
+    d_floating = 1.0 - 0.3 = 0.7%
+    Total gain = | 1.2 - 0.7 | = 0.5% per annum.
+
+Step 2 - Comparative advantage:
+    X's edge bigger in FIXED (1.2 > 0.7) -> X borrows FIXED at 7.0%.
+    Y borrows FLOATING at SOFR + 1.0%.
+
+Step 3 - Split: bank 0.2%, leaving 0.3% for the firms -> 0.15% each.
+    X (wanted floating, quoted SOFR+0.3%) ends at SOFR + 0.3% - 0.15% = SOFR + 0.15%.
+    Y (wanted fixed, quoted 8.2%)        ends at 8.2% - 0.15%        = 8.05%.
+
+Step 4 - Check the gain adds up:  0.15% + 0.15% + 0.2% = 0.5%.  Correct.
+
+Step 5 - Dollar costs on $10,000,000:
+    X saves 0.15% -> 0.0015 * 10,000,000 = $15,000 per year cheaper.
+    Y saves 0.15% -> $15,000 per year cheaper.
+    Bank earns 0.20% -> 0.0020 * 10,000,000 = $20,000 per year.
+</pre>
+<p><b>Answer.</b> X borrows fixed 7.0% and ends paying <b>SOFR + 0.15%</b> (saving $15,000 a year); Y borrows floating SOFR + 1.0% and ends paying <b>8.05% fixed</b> (saving $15,000 a year); the bank keeps <b>0.2%</b> = $20,000 a year. The three savings sum to the 0.5% total gain.</p>
+</div>
+
+<div class="qa">
+<p><b>Numeric P2 (swap cash flow). Net payments over four quarters.</b> A company is the <b>fixed payer</b> on a swap: notional $40 million, fixed 5% per annum, settled quarterly. The observed annual SOFR for the next four quarters is 4.4%, 4.8%, 5.2%, 5.6%. Compute the net cash flow to the company each quarter (fixed payer receives floating, pays fixed).</p>
+<pre class="calc">
+L = 40,000,000 ; r_fix = 0.05 ; tau = 0.25.
+Fixed paid each quarter = L * r_fix * tau = 40,000,000 * 0.05 * 0.25 = $500,000 (constant).
+Floating received  = L * SOFR * 0.25.   Net = Floating received - 500,000.
+
+  Quarter   SOFR(%)   Floating received           Fixed paid   Net ($)
+    1        4.40     40m*0.044*0.25 = 440,000      500,000     -60,000
+    2        4.80     40m*0.048*0.25 = 480,000      500,000     -20,000
+    3        5.20     40m*0.052*0.25 = 520,000      500,000     +20,000
+    4        5.60     40m*0.056*0.25 = 560,000      500,000     +60,000
+
+Total over the year = -60,000 - 20,000 + 20,000 + 60,000 = $0 net (symmetric path here).
+</pre>
+<p><b>Answer.</b> The company <b>pays</b> $60,000 then $20,000 in the first two quarters (SOFR below 5%), then <b>receives</b> $20,000 and $60,000 in the last two (SOFR above 5%). On this symmetric rate path the four nets cancel to $0 over the year, but in general they will not; the fixed payer gains whenever SOFR exceeds 5%.</p>
+</div>
+
+</section>

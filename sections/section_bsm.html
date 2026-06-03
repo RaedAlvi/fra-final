@@ -1,0 +1,364 @@
+<section><h2 id="bsm">Black-Scholes-Merton and the Greeks <span class="badge in">WEEK 12</span></h2>
+
+<div class="callout">
+<strong>How to read this section.</strong> Week 12 moves from the model-free results of Weeks 9 to 11 (payoffs, bounds, put-call parity) to an actual price formula. The exam asks you to (a) plug numbers into the Black-Scholes-Merton (BSM) formula and produce a call or put price, (b) read a cumulative normal table for \( N(d_1) \) and \( N(d_2) \), (c) check the answer against put-call parity, (d) define each Greek as a sensitivity and state its sign, and (e) explain delta hedging. Every symbol is defined the first time it appears and again in the notation box. All money is written as plain dollars (for example $40), never as a math delimiter.
+</div>
+
+<h3>1. The idea behind BSM (from scratch)</h3>
+
+<div class="concept">
+The <strong>Black-Scholes-Merton model</strong> gives a single <strong>closed-form formula</strong> for the fair price of a <strong>European</strong> option (one that can be exercised only at expiry). Instead of building a tree of future stock prices, you put five inputs into one equation and read off the price. The five inputs are the current stock price \( S_0 \), the strike \( K \), the time to expiry \( T \) in years, the risk-free rate \( r \), and the volatility \( \sigma \).
+</div>
+
+<p>The deck (Slide 7) states the intuition exactly. At its core BSM does three things:</p>
+<ul>
+<li>It <strong>treats the stock price as random but with known statistical behaviour</strong>: prices move continuously and are lognormally distributed (defined below).</li>
+<li>It <strong>constructs a perfectly hedged portfolio</strong> (an option plus a position in the stock) that has no risk over the next instant.</li>
+<li>It <strong>forces that riskless portfolio to earn the risk-free rate \( r \)</strong>, because anything else would be an arbitrage.</li>
+</ul>
+
+<div class="callout">
+<strong>The one-line summary the slide gives you.</strong> Black-Scholes is <em>dynamic hedging plus no arbitrage gives the option price</em>. You buy a call and at the same time short a fraction of the stock. That fraction is the <strong>hedge ratio</strong>, which turns out to be the option's <strong>delta</strong>. If you keep adjusting it continuously, the combined portfolio is locally riskless, a riskless portfolio must earn \( r \), and that single condition is exactly what produces the pricing formula.
+</div>
+
+<h3>2. Key assumptions (know these for the theory question)</h3>
+
+<div class="concept">
+BSM in its basic form relies on the following assumptions:
+<ul>
+<li><strong>Lognormal prices.</strong> The stock price follows geometric Brownian motion, so the <em>continuously compounded return</em> over any period is normally distributed and the price itself is <strong>lognormal</strong> (it can never go negative). "Lognormal" means \( \ln S_T \) is normally distributed.</li>
+<li><strong>Constant volatility \( \sigma \) and constant risk-free rate \( r \).</strong> Neither changes over the life of the option.</li>
+<li><strong>No dividends</strong> on the stock during the option's life (this is the basic form used in the formulas below; a known dividend yield can be added later).</li>
+<li><strong>No arbitrage.</strong> There are no riskless profit opportunities; this is the condition that pins down the price.</li>
+<li><strong>Continuous, frictionless trading.</strong> You can trade at any instant, in any fraction of a share, with no transaction costs and no taxes, and you can borrow or lend any amount at the same rate \( r \).</li>
+<li><strong>European exercise.</strong> The formulas price European options (exercise only at \( T \)). For a non-dividend stock the European and American call prices coincide, so the call formula also prices an American call on a non-dividend stock.</li>
+</ul>
+</div>
+
+<div class="callout warn">
+<strong>Why these assumptions matter in the exam.</strong> If a question says "volatility is expected to rise" or "the stock pays a large dividend," it is testing whether you know which assumption is being broken. Constant \( \sigma \) is the most fragile assumption in practice (real markets show a volatility smile), and dividends lower a call and raise a put, which the basic formula ignores. State the assumption being violated, do not just compute.
+</div>
+
+<h3>3. The BSM formulas (every symbol explained)</h3>
+
+<div class="concept">
+For a European option on a non-dividend-paying stock, the call price \( c \) and put price \( p \) are:
+</div>
+
+<div class="formula">
+\[ c = S_0\,N(d_1) - Ke^{-rT}\,N(d_2), \]
+\[ p = Ke^{-rT}\,N(-d_2) - S_0\,N(-d_1), \]
+</div>
+
+<p>where</p>
+
+<div class="formula">
+\[ d_1 = \frac{\ln(S_0/K) + \left(r + \tfrac{1}{2}\sigma^2\right)T}{\sigma\sqrt{T}}, \qquad d_2 = d_1 - \sigma\sqrt{T}. \]
+</div>
+
+<p><strong>Symbol by symbol:</strong></p>
+<ul>
+<li>\( c \) = price today of the European <strong>call</strong>; \( p \) = price today of the European <strong>put</strong>.</li>
+<li>\( S_0 \) = <strong>current stock price</strong> (at time 0).</li>
+<li>\( K \) = <strong>strike price</strong> (the fixed exercise price).</li>
+<li>\( r \) = <strong>continuously compounded risk-free rate</strong> per year (so a discount factor is \( e^{-rT} \)).</li>
+<li>\( T \) = <strong>time to expiry in years</strong> (3 months is \( 0.25 \), 6 months is \( 0.5 \)).</li>
+<li>\( \sigma \) = <strong>volatility</strong>, the annualised standard deviation of the stock's continuously compounded return.</li>
+<li>\( Ke^{-rT} \) = the strike <strong>discounted</strong> back to today (present value of paying \( K \) at time \( T \)).</li>
+<li>\( \ln(S_0/K) \) = the natural log of the ratio of current price to strike; it is positive when the call is in the money (\( S_0>K \)) and negative when out of the money.</li>
+<li>\( \sigma\sqrt{T} \) = the standard deviation of the log return over the whole life of the option (volatility scaled by the square root of time).</li>
+</ul>
+
+<div class="callout">
+<strong>What is \( N(x) \)?</strong> \( N(x) \) is the <strong>cumulative distribution function of the standard normal</strong>: the probability that a standard normal random variable (mean 0, standard deviation 1) is less than or equal to \( x \). So \( N(x) \) is always between 0 and 1. Key reference values: \( N(0)=0.5 \), \( N(1.0)=0.8413 \), \( N(-1.0)=0.1587 \), \( N(1.96)=0.975 \). By symmetry \( N(-x)=1-N(x) \), which is why the put formula uses \( N(-d_1) \) and \( N(-d_2) \). In the exam you look these up in the cumulative normal table on your formula sheet, interpolating between rows when needed.
+</div>
+
+<div class="callout">
+<strong>Reading the two pieces of the call formula.</strong> The term \( S_0 N(d_1) \) is the expected value of receiving the stock if the option finishes in the money, and \( Ke^{-rT} N(d_2) \) is the present value of paying the strike, weighted by the (risk-neutral) probability \( N(d_2) \) that the option is exercised. So \( N(d_2) \) is, loosely, the risk-neutral probability the call ends in the money, and \( N(d_1) \) is the call's delta (Section 6).
+</div>
+
+<h3>4. Full worked example: price a call, then check with parity</h3>
+
+<p>This is Hull's standard worked case. We compute \( d_1, d_2, N(d_1), N(d_2) \) and the call price step by step, then back out the put two ways.</p>
+
+<div class="calc"><pre>
+GIVEN:  S0 = 42,  K = 40,  r = 10% = 0.10,  sigma = 20% = 0.20,  T = 0.5 yr
+
+STEP 1  Pieces of d1
+  ln(S0/K)        = ln(42/40) = ln(1.05)            = 0.048790
+  (r + sigma^2/2) = 0.10 + 0.5*(0.20)^2 = 0.10+0.02 = 0.120000
+  (r + sigma^2/2)*T = 0.120000 * 0.5               = 0.060000
+  sigma*sqrt(T)   = 0.20 * sqrt(0.5) = 0.20*0.70711 = 0.141421
+
+STEP 2  d1 and d2
+  d1 = (0.048790 + 0.060000) / 0.141421
+     = 0.108790 / 0.141421
+     = 0.7693
+  d2 = d1 - sigma*sqrt(T) = 0.7693 - 0.141421
+     = 0.6278
+
+STEP 3  Cumulative normal values (from the N(x) table)
+  N(d1) = N(0.7693) = 0.7791
+  N(d2) = N(0.6278) = 0.7349
+  (for the put we also need:)
+  N(-d1) = 1 - 0.7791 = 0.2209
+  N(-d2) = 1 - 0.7349 = 0.2651
+
+STEP 4  Discount the strike
+  Ke^(-rT) = 40 * e^(-0.10*0.5) = 40 * e^(-0.05)
+           = 40 * 0.951229 = 38.0492
+
+STEP 5  Call price
+  c = S0*N(d1) - Ke^(-rT)*N(d2)
+    = 42*0.7791 - 38.0492*0.7349
+    = 32.7235 - 27.9640
+    = 4.760                      -> CALL c ~ $4.76
+
+STEP 6  Put price, direct formula
+  p = Ke^(-rT)*N(-d2) - S0*N(-d1)
+    = 38.0492*0.2651 - 42*0.2209
+    = 10.0867 - 9.2778
+    = 0.809                      -> PUT p ~ $0.81
+
+STEP 7  CHECK with put-call parity   p = c + Ke^(-rT) - S0
+  p = 4.760 + 38.0492 - 42
+    = 0.809                      -> matches Step 6. Consistent.
+</pre></div>
+
+<div class="callout">
+<strong>Reading the result.</strong> A 6-month call struck at $40 on a $42 stock is worth about <strong>$4.76</strong>, and the matching put is worth about <strong>$0.81</strong>. The call is the larger because the stock is above the strike (the call is in the money) and because a higher risk-free rate helps calls and hurts puts. The parity check in Step 7 is the single best way to catch an arithmetic slip: if the two routes to the put disagree, you made an error in \( N(d_1) \) or \( N(d_2) \).
+</div>
+
+<h3>5. The Greeks: definitions, signs, and intuition</h3>
+
+<div class="concept">
+The <strong>Greeks</strong> are the partial derivatives of the option price with respect to the inputs that can move (Slide 8: "Greek letters are the partial derivatives with respect to the model parameters that are liable to change"). Each Greek answers "if this one input moves a little, how much does the option price move, holding everything else fixed?" Traders compute them from the BSM model. The five first-order (primary) Greeks named on Slide 9 are delta, gamma, vega, theta, and rho.
+</div>
+
+<h4>5a. Delta (\( \Delta \)): sensitivity to the stock price</h4>
+<div class="concept">
+<strong>Delta</strong> is the rate of change of the option price with respect to the underlying stock price (Slide 10). For a European call on a non-dividend stock the formula is simply \( \Delta_{\text{call}} = N(d_1) \), and for a put \( \Delta_{\text{put}} = N(d_1) - 1 \).
+</div>
+<div class="formula">
+\[ \Delta_{\text{call}} = \frac{\partial c}{\partial S_0} = N(d_1), \qquad \Delta_{\text{put}} = \frac{\partial p}{\partial S_0} = N(d_1) - 1. \]
+</div>
+<ul>
+<li><strong>Sign.</strong> A <strong>long call</strong> has \( \Delta \) between 0 and \( +1 \) (price rises when the stock rises). A <strong>long put</strong> has \( \Delta \) between \( -1 \) and 0 (price falls when the stock rises). Writing flips the sign: a short call has negative delta, a short put has positive delta.</li>
+<li><strong>Intuition.</strong> Delta is how many shares the option behaves like. A delta of 0.78 means the call gains about $0.78 for every $1 the stock gains, so it currently moves like 0.78 of a share. Deep in the money, a call's delta approaches \( +1 \) (it tracks the stock almost one for one); deep out of the money it approaches 0.</li>
+</ul>
+
+<h4>5b. Gamma (\( \Gamma \)): sensitivity of delta to the stock price</h4>
+<div class="concept">
+<strong>Gamma</strong> is the rate of change of <em>delta</em> with respect to the stock price (Slide 13). It is the second derivative of the option price with respect to \( S_0 \), so it measures the <strong>curvature</strong> of the option value.
+</div>
+<div class="formula">
+\[ \Gamma = \frac{\partial^2 c}{\partial S_0^2} = \frac{N'(d_1)}{S_0\,\sigma\sqrt{T}}, \qquad N'(d_1) = \frac{1}{\sqrt{2\pi}}\,e^{-d_1^2/2}. \]
+</div>
+<p>Here \( N'(d_1) \) is the standard normal <em>probability density</em> (the bell-curve height) at \( d_1 \), not the cumulative \( N(d_1) \).</p>
+<ul>
+<li><strong>Sign.</strong> Gamma is <strong>positive for a long call and a long put</strong> (both gain convexity from owning options) and negative for short options. It is the same number for a call and a put with identical terms.</li>
+<li><strong>Intuition.</strong> Slide 13: "High gamma means delta changes quickly, which means more risk." Gamma is largest for at-the-money options near expiry, where a small move in the stock swings the delta sharply. If gamma is high, your hedge goes stale fast and you must rebalance often.</li>
+</ul>
+
+<h4>5c. Vega (\( \nu \)): sensitivity to volatility</h4>
+<div class="concept">
+<strong>Vega</strong> is the rate of change of the option (or portfolio) value with respect to volatility \( \sigma \) (Slide 16). It tells you how much the price moves if implied volatility changes by a small amount (usually quoted per one percentage point of volatility).
+</div>
+<div class="formula">
+\[ \text{Vega} = \frac{\partial c}{\partial \sigma} = S_0\,\sqrt{T}\,N'(d_1). \]
+</div>
+<ul>
+<li><strong>Sign.</strong> Vega is <strong>positive for long calls and long puts</strong> (more volatility means more chance of a big favourable move, so options are worth more), and negative for short options. It is identical for a call and a put with the same terms.</li>
+<li><strong>Intuition.</strong> Vega is largest for at-the-money options with a long time to expiry. A volatility trader who thinks the market underprices future movement buys options to be long vega, regardless of direction.</li>
+</ul>
+
+<h4>5d. Theta (\( \Theta \)): sensitivity to the passage of time</h4>
+<div class="concept">
+<strong>Theta</strong> is the rate of change of the option value with respect to the passage of time, holding everything else fixed (Slide 18). It measures <strong>time decay</strong>.
+</div>
+<div class="formula">
+\[ \Theta_{\text{call}} = \frac{\partial c}{\partial t} = -\,\frac{S_0\,N'(d_1)\,\sigma}{2\sqrt{T}} \; -\; rKe^{-rT}N(d_2). \]
+</div>
+<ul>
+<li><strong>Sign.</strong> The deck states it plainly (Slide 18): "the theta of a call or put is usually <strong>negative</strong>." A long option loses value as time passes (less time for a favourable move), so theta is typically negative for both long calls and long puts. A short option therefore has positive theta (the writer earns the decay).</li>
+<li><strong>Intuition.</strong> Theta is the price you pay for holding optionality. It is most punishing for at-the-money options close to expiry, where time value bleeds away fastest. Note theta is not a risk you can hedge against, time always passes; it is the cost side of owning gamma and vega.</li>
+</ul>
+
+<h4>5e. Rho (\( \rho \)): sensitivity to the interest rate</h4>
+<div class="concept">
+<strong>Rho</strong> is the sensitivity of the option value to the risk-free interest rate \( r \) (Slide 20). It gives the change in value for a small change in rates (often quoted per one percentage point).
+</div>
+<div class="formula">
+\[ \rho_{\text{call}} = \frac{\partial c}{\partial r} = KT e^{-rT}N(d_2), \qquad \rho_{\text{put}} = \frac{\partial p}{\partial r} = -KT e^{-rT}N(-d_2). \]
+</div>
+<ul>
+<li><strong>Sign.</strong> Slide 20: <strong>call rho is positive, put rho is negative</strong>. Higher rates discount the strike more heavily, which helps the call (you pay \( K \) later, worth less today) and hurts the put.</li>
+<li><strong>Intuition.</strong> Rho grows with time to maturity (longer-dated options are more rate-sensitive) and matters most in high-rate environments. The deck calls it "typically the least important Greek" for short-dated options.</li>
+</ul>
+
+<h3>6. Summary table of the Greeks (Slide 21)</h3>
+
+<table class="cmp">
+<thead><tr><th>Greek</th><th>Symbol</th><th>Measures sensitivity to</th><th>Formula (call)</th><th>Sign: long call</th><th>Sign: long put</th><th>Most important when</th></tr></thead>
+<tbody>
+<tr><td><strong>Delta</strong></td><td>\(\Delta\)</td><td>Stock price \(S_0\)</td><td>\(N(d_1)\)</td><td>+ (0 to +1)</td><td>&minus; (&minus;1 to 0)</td><td>Directional trades</td></tr>
+<tr><td><strong>Gamma</strong></td><td>\(\Gamma\)</td><td>Change in delta (curvature)</td><td>\(\dfrac{N'(d_1)}{S_0\sigma\sqrt{T}}\)</td><td>+</td><td>+</td><td>Hedging risk</td></tr>
+<tr><td><strong>Vega</strong></td><td>\(\nu\)</td><td>Volatility \(\sigma\)</td><td>\(S_0\sqrt{T}\,N'(d_1)\)</td><td>+</td><td>+</td><td>Volatility trading</td></tr>
+<tr><td><strong>Theta</strong></td><td>\(\Theta\)</td><td>Passage of time</td><td>see Section 5d</td><td>&minus; (usually)</td><td>&minus; (usually)</td><td>Short options (time decay)</td></tr>
+<tr><td><strong>Rho</strong></td><td>\(\rho\)</td><td>Interest rate \(r\)</td><td>\(KTe^{-rT}N(d_2)\)</td><td>+</td><td>&minus;</td><td>Long-term options</td></tr>
+</tbody>
+</table>
+
+<div class="callout">
+<strong>The pattern to memorise.</strong> Delta and gamma are about the <em>stock price</em> (level and curvature). Vega is about <em>volatility</em>. Theta is about <em>time</em>. Rho is about <em>rates</em>. For a buyer of options (long call or long put): gamma and vega are positive (good, you gain from movement and rising vol), theta is negative (bad, you bleed time value). Delta and rho carry a sign that depends on call versus put.
+</div>
+
+<h4>6a. The Greeks for our worked example (numbers continued)</h4>
+<p>Using the same case (\( S_0=42, K=40, r=0.10, \sigma=0.20, T=0.5 \), with \( d_1=0.7693 \)):</p>
+<div class="calc"><pre>
+N'(d1) = (1/sqrt(2*pi)) * e^(-d1^2/2)
+       = 0.398942 * e^(-0.7693^2/2)
+       = 0.398942 * e^(-0.295966)
+       = 0.398942 * 0.743819 = 0.29676
+
+DELTA (call) = N(d1) = 0.7791
+   -> the call moves like 0.78 of a share; +$1 in stock adds about $0.78 to the call.
+DELTA (put)  = N(d1) - 1 = 0.7791 - 1 = -0.2209
+
+GAMMA = N'(d1) / (S0*sigma*sqrt(T))
+      = 0.29676 / (42 * 0.20 * 0.70711)
+      = 0.29676 / 5.9397 = 0.0500  (same for call and put)
+   -> for each $1 move in the stock, delta changes by about 0.05.
+
+VEGA = S0*sqrt(T)*N'(d1) = 42*0.70711*0.29676 = 8.81  (per 1.00 of vol)
+   -> per +1 percentage point of vol (0.01), price rises about 8.81*0.01 = $0.088.
+
+THETA (call) = -(S0*N'(d1)*sigma)/(2*sqrt(T)) - r*K*e^(-rT)*N(d2)
+   = -(42*0.29676*0.20)/(2*0.70711) - 0.10*40*0.951229*0.7349
+   = -(2.49278)/(1.41421) - 2.79640
+   = -1.76267 - 2.79640 = -4.56  (per year)
+   -> about -4.56/365 = -$0.0125 of value lost per calendar day, all else equal.
+
+RHO (call) = K*T*e^(-rT)*N(d2) = 40*0.5*0.951229*0.7349 = 13.98 (per 1.00 of rate)
+   -> per +1 percentage point of rate (0.01), call rises about 13.98*0.01 = $0.14.
+</pre></div>
+
+<h3>7. Delta hedging and delta-neutral positions</h3>
+
+<div class="concept">
+A position is <strong>delta-neutral</strong> when its total delta is zero, so that for a small move in the stock price the position's value does not change. <strong>Delta hedging</strong> is the act of taking an offsetting stock position to make an option position delta-neutral.
+</div>
+
+<p><strong>How it works.</strong> Suppose you have <em>written</em> (sold) one call with delta \( N(d_1)=0.78 \). The short call has delta \( -0.78 \). To neutralise it you <strong>buy 0.78 shares</strong> of the stock, which has delta \( +1 \) per share, so \( 0.78 \times (+1) = +0.78 \) offsets the \( -0.78 \) of the short call. The combined position now has delta \( 0 \): a small move in the stock leaves the hedged book unchanged. The number of shares per option is exactly the option's delta, which is why delta is also called the <strong>hedge ratio</strong> (Slide 7).</p>
+
+<div class="callout">
+<strong>This is the same hedge that produces the BSM formula.</strong> Section 1 said BSM is "dynamic hedging plus no arbitrage." The delta hedge here is that hedge: holding the option and \( N(d_1) \) shares the right way round makes the portfolio locally riskless, and forcing a riskless portfolio to earn \( r \) is what gives the price. Delta hedging is not a trick bolted on afterwards; it is the engine inside the model.
+</div>
+
+<div class="callout warn">
+<strong>Why gamma matters for re-hedging.</strong> A delta hedge is only neutral for an instant, because delta itself changes as the stock moves, and the speed of that change is <strong>gamma</strong>. If gamma is large (at-the-money, near expiry), delta moves a lot for a small change in the stock, so your hedge goes stale almost immediately and you must <strong>rebalance frequently</strong> (buy or sell shares to restore delta-neutrality). If gamma is small, the hedge holds longer and you rebalance less often. So gamma measures how much work (and how much trading cost) your delta hedge requires. Slide 13: "High gamma means delta changes quickly, which means more risk." A trader who wants a hedge that stays put aims to be <strong>gamma-neutral as well as delta-neutral</strong>, which requires trading other options (you cannot change gamma with shares alone, since a share has zero gamma).
+</div>
+
+<h3>Notation box (memorise before the exam)</h3>
+<table class="cmp">
+<thead><tr><th>Symbol</th><th>Meaning</th><th>Symbol</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>\(c\)</td><td>European call price</td><td>\(p\)</td><td>European put price</td></tr>
+<tr><td>\(S_0\)</td><td>Current stock price</td><td>\(K\)</td><td>Strike price</td></tr>
+<tr><td>\(r\)</td><td>Risk-free rate (cont. comp.)</td><td>\(T\)</td><td>Time to expiry (years)</td></tr>
+<tr><td>\(\sigma\)</td><td>Volatility (annualised SD of return)</td><td>\(e^{-rT}\)</td><td>Discount factor to today</td></tr>
+<tr><td>\(d_1, d_2\)</td><td>BSM intermediate terms</td><td>\(N(x)\)</td><td>Cumulative standard normal CDF</td></tr>
+<tr><td>\(N'(x)\)</td><td>Standard normal density (bell height)</td><td>\(\Delta\)</td><td>Delta = \(\partial(\text{price})/\partial S_0\)</td></tr>
+<tr><td>\(\Gamma\)</td><td>Gamma = \(\partial \Delta/\partial S_0\)</td><td>\(\nu\)</td><td>Vega = \(\partial(\text{price})/\partial \sigma\)</td></tr>
+<tr><td>\(\Theta\)</td><td>Theta = \(\partial(\text{price})/\partial t\)</td><td>\(\rho\)</td><td>Rho = \(\partial(\text{price})/\partial r\)</td></tr>
+</tbody>
+</table>
+
+<h3>Likely exam questions</h3>
+
+<div class="mcq">
+<strong>MCQ 1.</strong> In the BSM call formula \( c = S_0 N(d_1) - Ke^{-rT}N(d_2) \), the quantity \( N(d_1) \) is:<br>
+(A) the risk-neutral probability of exercise &nbsp; (B) the call's delta &nbsp; (C) the call's gamma &nbsp; (D) the discount factor<br>
+<strong>Answer: (B).</strong> \( N(d_1) \) is the call delta, \( \partial c/\partial S_0 \). The probability of finishing in the money is \( N(d_2) \), not \( N(d_1) \).
+</div>
+
+<div class="mcq">
+<strong>MCQ 2.</strong> Which is <em>not</em> an assumption of the basic Black-Scholes-Merton model?<br>
+(A) constant volatility &nbsp; (B) lognormal stock prices &nbsp; (C) the option pays a continuous dividend that varies daily &nbsp; (D) no arbitrage<br>
+<strong>Answer: (C).</strong> The basic form assumes <em>no</em> dividends and a constant rate and volatility. Lognormal prices and no arbitrage are core assumptions.
+</div>
+
+<div class="mcq">
+<strong>MCQ 3.</strong> The relationship between \( d_1 \) and \( d_2 \) is:<br>
+(A) \( d_2 = d_1 + \sigma\sqrt{T} \) &nbsp; (B) \( d_2 = d_1 - \sigma\sqrt{T} \) &nbsp; (C) \( d_2 = d_1\,\sigma\sqrt{T} \) &nbsp; (D) \( d_2 = d_1 - \sigma^2 T \)<br>
+<strong>Answer: (B).</strong> By definition \( d_2 = d_1 - \sigma\sqrt{T} \), so \( d_2 \) is always smaller than \( d_1 \).
+</div>
+
+<div class="mcq">
+<strong>MCQ 4.</strong> The gamma of a long call and the gamma of a long put with identical strike and maturity are:<br>
+(A) equal and positive &nbsp; (B) equal and negative &nbsp; (C) opposite in sign &nbsp; (D) both zero<br>
+<strong>Answer: (A).</strong> Gamma \( = N'(d_1)/(S_0\sigma\sqrt{T}) \) is the same positive number for a call and a put with the same terms. Long options have positive gamma.
+</div>
+
+<div class="mcq">
+<strong>MCQ 5.</strong> Which Greek is usually <em>negative</em> for a long call?<br>
+(A) delta &nbsp; (B) gamma &nbsp; (C) vega &nbsp; (D) theta<br>
+<strong>Answer: (D).</strong> Theta is usually negative for both long calls and long puts (Slide 18): time decay reduces the value of a long option as expiry approaches.
+</div>
+
+<div class="mcq">
+<strong>MCQ 6.</strong> All else equal, an increase in the risk-free rate \( r \):<br>
+(A) raises both calls and puts &nbsp; (B) lowers both &nbsp; (C) raises calls and lowers puts &nbsp; (D) lowers calls and raises puts<br>
+<strong>Answer: (C).</strong> Call rho is positive, put rho is negative (Slide 20). Discounting the strike more heavily helps the call and hurts the put.
+</div>
+
+<div class="mcq">
+<strong>MCQ 7.</strong> To delta-hedge a position that is <em>short one call</em> with delta 0.6, a trader should:<br>
+(A) short 0.6 shares &nbsp; (B) buy 0.6 shares &nbsp; (C) buy 1 share &nbsp; (D) do nothing<br>
+<strong>Answer: (B).</strong> The short call has delta \( -0.6 \); buying 0.6 shares (delta \( +0.6 \)) brings the total to zero. The hedge ratio equals the option's delta.
+</div>
+
+<div class="mcq">
+<strong>MCQ 8.</strong> A delta hedge must be rebalanced most frequently when:<br>
+(A) gamma is high &nbsp; (B) gamma is zero &nbsp; (C) vega is negative &nbsp; (D) rho is large<br>
+<strong>Answer: (A).</strong> High gamma means delta changes quickly as the stock moves, so the hedge goes stale fast and needs frequent rebalancing (Slide 13).
+</div>
+
+<div class="mcq">
+<strong>MCQ 9.</strong> \( N(x) \), the cumulative standard normal, satisfies:<br>
+(A) \( N(0)=1 \) &nbsp; (B) \( N(-x)=1-N(x) \) &nbsp; (C) \( N(x) \) can exceed 1 &nbsp; (D) \( N(x)=x \)<br>
+<strong>Answer: (B).</strong> By the symmetry of the normal, \( N(-x)=1-N(x) \). Also \( N(0)=0.5 \) and \( 0\le N(x)\le 1 \).
+</div>
+
+<div class="mcq">
+<strong>MCQ 10.</strong> Vega for a long option position is:<br>
+(A) positive, and largest for at-the-money options &nbsp; (B) negative &nbsp; (C) zero for puts &nbsp; (D) always equal to delta<br>
+<strong>Answer: (A).</strong> Long options have positive vega (they gain when volatility rises), and vega peaks for at-the-money options with longer maturities.
+</div>
+
+<div class="qa">
+<strong>Conceptual long answer 1.</strong> State the assumptions of the Black-Scholes-Merton model and explain the intuition that "dynamic hedging plus no arbitrage gives the option price."<br>
+<em>Model answer.</em> BSM assumes the stock price follows geometric Brownian motion so prices are lognormal (returns normal), with constant volatility \( \sigma \) and constant risk-free rate \( r \); no dividends in the basic form; no arbitrage; and continuous, frictionless trading with unlimited borrowing and lending at \( r \). The intuition (Slide 7) is that you can build a portfolio of the option plus a position in the stock whose value does not change for a small move in the stock. The right amount of stock is the option's delta, \( N(d_1) \) shares per call. Holding this combination makes the portfolio locally riskless over the next instant. A riskless portfolio cannot earn more or less than the risk-free rate without creating an arbitrage, so it must earn exactly \( r \). Imposing that single condition, continuously over the life of the option, is mathematically equivalent to the BSM differential equation, whose solution is the pricing formula. Hence "dynamic hedging (continuously adjusting the delta hedge) plus no arbitrage (the hedged portfolio earns \( r \)) gives the option price."
+</div>
+
+<div class="qa">
+<strong>Conceptual long answer 2.</strong> Define delta and gamma, explain delta-neutral hedging, and explain why gamma determines how often the hedge must be rebalanced.<br>
+<em>Model answer.</em> Delta is the first derivative of the option price with respect to the stock price, \( \Delta=N(d_1) \) for a call, telling you how much the option moves per $1 move in the stock. Gamma is the derivative of delta with respect to the stock price (the second derivative of the price), \( \Gamma=N'(d_1)/(S_0\sigma\sqrt{T}) \), telling you how fast delta itself changes. A position is delta-neutral when its total delta is zero, achieved by offsetting an option's delta with a stock position equal to the delta (the hedge ratio): for example, a short call with delta 0.78 is hedged by buying 0.78 shares. That hedge removes first-order exposure to the stock, but only instantaneously, because as the stock moves the delta changes, and the speed of that change is gamma. With high gamma (at-the-money, near expiry) the delta drifts away quickly, so the trader must rebalance the share position often to stay neutral, incurring more trading and transaction cost; with low gamma the hedge stays valid longer. A share has zero gamma, so to reduce the rebalancing burden a trader makes the book gamma-neutral by adding other options, then re-establishes delta-neutrality with shares.
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Worked problem A (full BSM price).</strong> Price a 6-month European call and put on a non-dividend stock with \( S_0=42 \), \( K=40 \), \( r=10\% \), \( \sigma=20\% \), \( T=0.5 \). Show \( d_1, d_2, N(d_1), N(d_2) \), the call, and check the put with parity.</p>
+<p class="sc-a">Worked in full in Section 4. Summary: \( d_1=0.7693 \), \( d_2=0.6278 \), \( N(d_1)=0.7791 \), \( N(d_2)=0.7349 \), \( Ke^{-rT}=40e^{-0.05}=38.0492 \). Call \( c=42(0.7791)-38.0492(0.7349)=32.72-27.96=\$4.76 \). Put by parity \( p=c+Ke^{-rT}-S_0=4.76+38.05-42=\$0.81 \), matching the direct put formula. Always finish with the parity check.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Worked problem B (Greek interpretation and delta hedge).</strong> For the option in Problem A the call delta is \( N(d_1)=0.7791 \) and gamma is \( 0.05 \). (i) A trader has written 100 such calls (each on 1 share). What stock position makes the book delta-neutral? (ii) The stock then rises by $1. Estimate the new delta and explain what re-hedging is needed.</p>
+<p class="sc-a"><strong>(i)</strong> One hundred short calls have total delta \( 100\times(-0.7791)=-77.91 \). To neutralise, <strong>buy about 77.91 shares</strong> (round to 78), giving stock delta \( +77.91 \) that offsets the short calls. The book is now delta-neutral. <strong>(ii)</strong> Gamma is the change in delta per $1 move, so after a $1 rise each call's delta is approximately \( 0.7791+0.05=0.8291 \). The 100 short calls now have delta \( 100\times(-0.8291)=-82.91 \), while the 78 shares still have delta \( +78 \), leaving the book at about \( 78-82.91=-4.91 \), no longer neutral. To re-hedge, the trader <strong>buys about 5 more shares</strong> to restore delta-neutrality. This is exactly why high gamma forces frequent rebalancing.</p>
+</div>
+
+<div class="scenario">
+<p class="sc-q"><strong>Worked problem C (sensitivity estimate from Greeks).</strong> Using the worked example values (call price about $4.76, vega about 8.81 per unit of volatility, theta about \( -4.56 \) per year, rho about 13.98 per unit of rate), estimate the new call price if (i) volatility rises from 20% to 22%, (ii) one week (\( 7/365 \) year) passes with everything else fixed, (iii) the rate rises from 10% to 11%.</p>
+<p class="sc-a"><strong>(i) Volatility +2 points (\( \Delta\sigma=0.02 \)):</strong> change \( \approx \) vega \( \times \Delta\sigma = 8.81\times0.02=+0.176 \), so the call rises to about \( 4.76+0.18=\$4.94 \). <strong>(ii) One week passes (\( \Delta t=7/365=0.01918 \)):</strong> change \( \approx \) theta \( \times \Delta t = -4.56\times0.01918=-0.0875 \), so the call falls to about \( 4.76-0.09=\$4.67 \) (time decay). <strong>(iii) Rate +1 point (\( \Delta r=0.01 \)):</strong> change \( \approx \) rho \( \times \Delta r = 13.98\times0.01=+0.140 \), so the call rises to about \( 4.76+0.14=\$4.90 \). These are first-order (linear) estimates; for large moves you would also include the gamma (curvature) correction \( \tfrac{1}{2}\Gamma(\Delta S)^2 \).</p>
+</div>
+
+</section>
